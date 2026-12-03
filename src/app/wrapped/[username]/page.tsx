@@ -23,13 +23,13 @@ export default async function WrappedPage({
   const { username } = await params;
 
   if (!VALID.test(username)) {
-    return <Message title="Invalid username" body="Chess.com usernames are 3\u201325 letters, numbers, - or _." />;
+    return <Message title="Invalid username" body="Chess.com usernames are 3–25 letters, numbers, - or _." />;
   }
 
   try {
     const stats = await getStats(username);
     if (!stats) {
-      return <Message title="Player not found" body={`We couldn\u2019t find \u201c${username}\u201d on Chess.com.`} />;
+      return <Message title="Player not found" body={`We couldn’t find “${username}” on Chess.com.`} />;
     }
 
     const games = await getPeriodGames(username);
@@ -45,7 +45,7 @@ export default async function WrappedPage({
     return (
       <Message
         title={limited ? "Too many requests" : "Something went wrong"}
-        body={limited ? "Chess.com is rate limiting us. Try again in a minute." : "We couldn\u2019t load this player\u2019s games. Try again shortly."}
+        body={limited ? "Chess.com is rate limiting us. Try again in a minute." : "We couldn’t load this player’s games. Try again shortly."}
       />
     );
   }
