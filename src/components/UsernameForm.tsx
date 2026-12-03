@@ -17,7 +17,9 @@ export default function UsernameForm() {
       setError("Enter a valid Chess.com username.");
       return;
     }
-    router.push(`/wrapped/${encodeURIComponent(u.toLowerCase())}`);
+    // Days and times of day are read in the player's own time zone.
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    router.push(`/wrapped/${encodeURIComponent(u.toLowerCase())}?tz=${encodeURIComponent(tz)}`);
   }
 
   return (
