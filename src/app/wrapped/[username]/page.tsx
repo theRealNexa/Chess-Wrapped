@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Story from "@/components/Story";
 import { ChessComError, getPeriodGames, getStats } from "@/lib/chesscom";
-import { summarize } from "@/lib/stats";
+import { resolveTimeZone, summarize } from "@/lib/stats";
 
 const VALID = /^[A-Za-z0-9_-]{3,25}$/;
 
@@ -17,10 +17,14 @@ function Message({ title, body }: { title: string; body: string }) {
 
 export default async function WrappedPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ username: string }>;
+  searchParams: Promise<{ tz?: string }>;
 }) {
   const { username } = await params;
+  const { tz } = await searchParams;
+  const timeZone = resolveTimeZone(tz);
 
   if (!VALID.test(username)) {
     return <Message title="Invalid username" body="Chess.com usernames are 3–25 letters, numbers, - or _." />;
@@ -33,7 +37,7 @@ export default async function WrappedPage({
     }
 
     const games = await getPeriodGames(username);
-    const data = summarize(username, games, stats);
+    const data = summarize(username, games, stats, timeZone);
 
     if (data.total.games === 0) {
       return <Message title="No games found" body={`No standard chess games for ${username} between January and November 2026.`} />;
