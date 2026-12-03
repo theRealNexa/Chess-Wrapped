@@ -46,7 +46,8 @@ Open http://localhost:3000, enter a Chess.com username. Tap right/left to move b
 **Opening Repertoire**
 
 - Openings are read from each game's PGN headers and grouped by family (variations merged), both colours together
-- Core repertoire: from the most-played opening down, stopping at the first drop of more than 30%
+- Core repertoire: from the most-played opening down, stopping at the first drop of more than 30%, or at an opening with under 10% of games (the core can be empty)
+- No label below 20 recognised-opening games
 - Loyalty = core games ÷ recognised-opening games
 - Classification cut-offs (75 / 60 / 40 / 25%) are **provisional**. Check them with `node scripts/loyalty.mjs user1 user2 ...`
 

@@ -214,11 +214,11 @@ function buildSlides(d: YearSummary): Slide[] {
     bodies.push(
       <>
         <p className="eyebrow">Your opening repertoire</p>
-        <h2 className="name">{r.classification}</h2>
+        <h2 className="name">{r.classification ?? "Too early to say"}</h2>
         <p className="sub">{r.meaning}</p>
         <div className="split">
-          <div><b>{r.loyalty}%</b><span>Loyalty</span></div>
-          <div><b>{fmt(r.coreSize)}</b><span>Core openings</span></div>
+          <div><b>{r.classification ? `${r.loyalty}%` : "—"}</b><span>Loyalty</span></div>
+          <div><b>{r.classification ? fmt(r.coreSize) : "—"}</b><span>Core openings</span></div>
           <div><b>{fmt(r.distinct)}</b><span>Explored</span></div>
         </div>
         <p className="hint">
@@ -232,7 +232,7 @@ function buildSlides(d: YearSummary): Slide[] {
         <h2 className="mid">{most.name}</h2>
         <div className="bars">
           {shown.map((o, n) => (
-            <div key={o.name} className={n < r.coreSize ? "row top" : "row"}>
+            <div key={o.name} className={r.classification && n < r.coreSize ? "row top" : "row"}>
               <div className="rowhead">
                 <span>{o.name}</span>
                 <span>{fmt(o.games)}</span>
@@ -244,8 +244,10 @@ function buildSlides(d: YearSummary): Slide[] {
           ))}
         </div>
         <p className="hint">
-          Games per opening, both colours. Bright bars are your core
-          {hiddenCore > 0 ? `, plus ${fmt(hiddenCore)} more not shown` : ""}.
+          Games per opening, both colours.
+          {r.classification && r.coreSize > 0 &&
+            ` Bright bars are your core${hiddenCore > 0 ? `, plus ${fmt(hiddenCore)} more not shown` : ""}.`}
+          {r.classification && r.coreSize === 0 && " No opening is played enough to count as core."}
         </p>
       </>,
     );

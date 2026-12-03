@@ -17,8 +17,12 @@ const CLASSES: { min: number; label: RepertoireClass; meaning: string }[] = [
   { min: 0, label: "The Explorer", meaning: "You play a broad range without a strongly concentrated core." },
 ];
 
+// Guards on the 30% rule, which on its own treats an evenly spread repertoire as all core. Untested values.
+const MIN_CORE_SHARE = 10; // % of recognised games an opening needs to join the core
+export const MIN_GAMES_FOR_LABEL = 20;
+
 export interface Repertoire {
-  classification: RepertoireClass;
+  classification: RepertoireClass | null; // null = too few games to label
   meaning: string;
   loyalty: number; // % of recognised-opening games played with the core
   recognisedGames: number;
@@ -55,14 +59,23 @@ export function openingName(pgn?: string, ecoUrl?: string): string | null {
   return eco ? `ECO ${eco}` : null;
 }
 
+const sum = (list: Opening[]) => list.reduce((total, o) => total + o.games, 0);
+
 /**
  * Starting from the most-played opening, keep adding the next one while it has
- * no more than 30% fewer games than the one directly above it.
+ * no more than 30% fewer games than the one directly above it, and at least
+ * MIN_CORE_SHARE % of all games. The core can be empty.
  */
 export function coreSize(ranked: Opening[]): number {
-  let size = Math.min(ranked.length, 1);
-  // Integer form of: next >= 70% of previous
-  while (size < ranked.length && ranked[size].games * 10 >= ranked[size - 1].games * 7) size++;
+  const total = sum(ranked);
+  let size = 0;
+  while (size < ranked.length) {
+    const { games } = ranked[size];
+    if (games * 100 < total * MIN_CORE_SHARE) break;
+    // Integer form of: next >= 70% of previous
+    if (size > 0 && games * 10 < ranked[size - 1].games * 7) break;
+    size++;
+  }
   return size;
 }
 
@@ -74,14 +87,14 @@ export function analyseRepertoire(counts: Map<string, number>): Repertoire | nul
   if (!ranked.length) return null;
 
   const size = coreSize(ranked);
-  const sum = (list: Opening[]) => list.reduce((total, o) => total + o.games, 0);
   const recognisedGames = sum(ranked);
   const exact = (sum(ranked.slice(0, size)) / recognisedGames) * 100;
-  const { label, meaning } = CLASSES.find((c) => exact >= c.min)!;
+  const match = CLASSES.find((c) => exact >= c.min)!;
+  const enough = recognisedGames >= MIN_GAMES_FOR_LABEL;
 
   return {
-    classification: label,
-    meaning,
+    classification: enough ? match.label : null,
+    meaning: enough ? match.meaning : `A label needs at least ${MIN_GAMES_FOR_LABEL} recognised-opening games.`,
     loyalty: Math.round(exact * 10) / 10,
     recognisedGames,
     distinct: ranked.length,
