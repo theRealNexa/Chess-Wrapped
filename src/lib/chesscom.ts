@@ -3,7 +3,7 @@ export type Mode = (typeof MODES)[number];
 
 // Reporting period: Jan 1 - Nov 30, 2026 (end is exclusive: Dec 1 00:00 UTC).
 export const PERIOD = {
-  label: "January \u2014 November 2026",
+  label: "January — November 2026",
   year: 2026,
   months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
   start: Date.UTC(2026, 0, 1) / 1000,
@@ -21,6 +21,7 @@ export interface ChessComGame {
   end_time: number;
   rules: string;
   time_class: string;
+  time_control?: string; // e.g. "600", "180+2", "1/259200" (daily)
   white: Side;
   black: Side;
 }
