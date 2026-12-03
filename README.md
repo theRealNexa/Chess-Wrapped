@@ -54,6 +54,9 @@ src/lib/chesscom.ts            API client + types
 src/lib/stats.ts               Section 1 + 2 calculations
 src/lib/wrapped.ts             Fetch + summarize, cached
 src/components/Story.tsx       Tap-through story UI
+src/components/WrappedGate.tsx 5s minimum loader + sound toggle
+src/components/ChessLoader.tsx Knight animation
+src/lib/beat.ts                Background beat (Web Audio, no files)
 src/components/story-habits.css  Section 2 slide styles
 src/components/UsernameForm.tsx
 src/app/page.tsx               Landing

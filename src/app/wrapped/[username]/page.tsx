@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Story from "@/components/Story";
+import WrappedGate from "@/components/WrappedGate";
 import { ChessComError } from "@/lib/chesscom";
 import { resolveTimeZone } from "@/lib/stats";
 import { getYearSummary } from "@/lib/wrapped";
@@ -31,6 +32,15 @@ export default async function WrappedPage({
     return <Message title="Invalid username" body="Chess.com usernames are 3–25 letters, numbers, - or _." />;
   }
 
+  // Not awaited here: the gate shows the loader while this streams in.
+  return (
+    <WrappedGate key={`${username}:${timeZone}`}>
+      <Results username={username} timeZone={timeZone} />
+    </WrappedGate>
+  );
+}
+
+async function Results({ username, timeZone }: { username: string; timeZone: string }) {
   try {
     const data = await getYearSummary(username, timeZone);
     if (!data) {
