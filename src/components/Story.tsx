@@ -14,6 +14,7 @@ const LABEL = { bullet: "Bullet", blitz: "Blitz", rapid: "Rapid", daily: "Daily"
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November"];
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const BAR_MAX_PX = 96;
+const TOP_OPENINGS = 5;
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 /** "2026-03-14" -> "Mar 14" */
@@ -39,10 +40,12 @@ const INTROS: Omit<Slide, "content">[] = [
   { scene: "bishop", teaser: "When do you strike?", theme: "walnut" },
   { scene: "faceoff", teaser: "Light or dark?", theme: "ivory" },
   { scene: "queen", teaser: "Your favourite tempo…", theme: "plum" },
+  { scene: "mate", teaser: "Loyal, or always experimenting?", theme: "ink" },
+  { scene: "knight", teaser: "Opening the playbook…", theme: "felt" },
 ];
 
 function buildSlides(d: YearSummary): Slide[] {
-  const { total, modes, mostPlayed, habits: h } = d;
+  const { total, modes, mostPlayed, habits: h, repertoire: r } = d;
   const top = modes.find((m) => m.mode === mostPlayed);
 
   const maxMonth = Math.max(...h.monthly, 1);
@@ -203,6 +206,51 @@ function buildSlides(d: YearSummary): Slide[] {
     </>,
   ];
 
+  // 10 + 11. Opening repertoire (skipped if no opening could be identified)
+  if (r) {
+    const most = r.ranked[0];
+    const shown = r.ranked.slice(0, TOP_OPENINGS);
+    const hiddenCore = r.coreSize - TOP_OPENINGS;
+    bodies.push(
+      <>
+        <p className="eyebrow">Your opening repertoire</p>
+        <h2 className="name">{r.classification}</h2>
+        <p className="sub">{r.meaning}</p>
+        <div className="split">
+          <div><b>{r.loyalty}%</b><span>Loyalty</span></div>
+          <div><b>{fmt(r.coreSize)}</b><span>Core openings</span></div>
+          <div><b>{fmt(r.distinct)}</b><span>Explored</span></div>
+        </div>
+        <p className="hint">
+          Loyalty = share of your {fmt(r.recognisedGames)} recognised-opening games played with your core. Labels are
+          provisional.
+        </p>
+      </>,
+
+      <>
+        <p className="eyebrow">Your most-played opening</p>
+        <h2 className="mid">{most.name}</h2>
+        <div className="bars">
+          {shown.map((o, n) => (
+            <div key={o.name} className={n < r.coreSize ? "row top" : "row"}>
+              <div className="rowhead">
+                <span>{o.name}</span>
+                <span>{fmt(o.games)}</span>
+              </div>
+              <div className="track">
+                <div className="fill" style={{ width: `${(o.games / most.games) * 100}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="hint">
+          Games per opening, both colours. Bright bars are your core
+          {hiddenCore > 0 ? `, plus ${fmt(hiddenCore)} more not shown` : ""}.
+        </p>
+      </>,
+    );
+  }
+
   return bodies.map((content, n) => ({ ...INTROS[n], content }));
 }
 
@@ -299,7 +347,7 @@ export default function Story({ data }: { data: YearSummary }) {
           </div>
         ))}
       </div>
-      <p className="brand">♞ Checkback</p>
+      <p className="brand">♞ ChessWrapped</p>
 
       {slide ? (
         <>

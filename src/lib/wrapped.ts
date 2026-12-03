@@ -14,6 +14,6 @@ export const getYearSummary = unstable_cache(
     const games = await getPeriodGames(username);
     return summarize(username, games, stats, timeZone);
   },
-  ["year-summary"],
+  ["year-summary-v2"],
   { revalidate: REVALIDATE_SECONDS }
 );

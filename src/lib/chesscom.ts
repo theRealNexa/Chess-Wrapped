@@ -32,6 +32,8 @@ export interface ChessComGame {
   time_control?: string; // e.g. "600", "180+2", "1/259200" (daily)
   white: Side;
   black: Side;
+  pgn?: string; // opening is read from its headers
+  eco?: string; // opening URL
 }
 
 export interface ModeStats {

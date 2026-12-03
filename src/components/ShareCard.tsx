@@ -23,7 +23,7 @@ export default function ShareCard({ data, onReplay }: { data: YearSummary; onRep
         if (stale || !el || !ctx) return;
         drawCard(ctx, data, style, CARD_THEMES[theme]);
         el.toBlob((blob) => {
-          if (blob && !stale) setFile(new File([blob], `checkback-${data.username}-2026.png`, { type: "image/png" }));
+          if (blob && !stale) setFile(new File([blob], `chesswrapped-${data.username}-2026.png`, { type: "image/png" }));
         }, "image/png");
       });
     return () => {
