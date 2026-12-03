@@ -1,0 +1,45 @@
+/* Section 2: playing habits */
+
+.name {
+  font-size: clamp(2.6rem, 13vw, 3.8rem);
+  line-height: 1;
+  margin: 0;
+  font-weight: 800;
+  color: var(--accent-2);
+}
+
+.split.two { grid-template-columns: 1fr 1fr; }
+.split.two b { font-size: 2rem; }
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 6px;
+  height: 150px;
+  margin-top: 1.75rem;
+  align-items: stretch;
+}
+.mcol {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 6px;
+  height: 100%;
+  text-align: center;
+  font-size: .7rem;
+  color: var(--muted);
+}
+.mbar {
+  width: 100%;
+  min-height: 3px;
+  background: #4f7d31;
+  border-radius: 4px 4px 0 0;
+  transform-origin: bottom;
+  animation: growY .9s ease both;
+}
+.mcol.top .mbar { background: var(--accent-2); }
+.mcol.top span { color: var(--accent-2); }
+@keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+.row small.range { margin-left: .4rem; }
