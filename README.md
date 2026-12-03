@@ -39,6 +39,7 @@ Open http://localhost:3000, enter a Chess.com username. Tap right/left to move b
 
 - Games are filtered by `end_time` and de-duplicated by game URL.
 - Archives are fetched serially, from December 2025 to December 2026, so boundary games aren't missed in any time zone.
+- A request that hits a rate limit, server error or network failure is tried 3 times. If it still fails, an error is shown rather than partial totals.
 - The computed summary (not the raw archives) is cached for 12 hours per username and time zone.
 - **Time zone:** days, months and times of day are read in the visitor's browser time zone (passed as `?tz=`, falls back to UTC). The period is Jan 1 – Nov 30 on the player's own calendar, so a few games near the boundaries can differ by zone.
 

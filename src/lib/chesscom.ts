@@ -54,12 +54,38 @@ const HEADERS = {
 };
 
 // Chess.com refreshes endpoints at most every 12h, so cache for that long.
+// Waits before the 2nd and 3rd attempts.
+const RETRY_DELAYS_MS = [1000, 3000];
+const REQUEST_TIMEOUT_MS = 15_000;
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Rate limits, server errors and network failures are worth retrying. */
+const isTemporary = (e: unknown) =>
+  !(e instanceof ChessComError) || e.status === 429 || e.status >= 500;
+
 // Responses are not cached here; see getYearSummary() in wrapped.ts.
-async function getJson<T>(path: string): Promise<T | null> {
-  const res = await fetch(`${BASE}/${path}`, { headers: HEADERS, cache: "no-store" });
+async function getOnce<T>(path: string): Promise<T | null> {
+  const res = await fetch(`${BASE}/${path}`, {
+    headers: HEADERS,
+    cache: "no-store",
+    // The signal also stops React reusing a failed response when we retry.
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
   if (res.status === 404) return null;
   if (!res.ok) throw new ChessComError(res.status, `Chess.com API error ${res.status}`);
   return (await res.json()) as T;
+}
+
+/** Retries one request, so a single bad month doesn't throw away the others. */
+async function getJson<T>(path: string): Promise<T | null> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await getOnce<T>(path);
+    } catch (e) {
+      if (attempt >= RETRY_DELAYS_MS.length || !isTemporary(e)) throw e;
+      await sleep(RETRY_DELAYS_MS[attempt]);
+    }
+  }
 }
 
 /** Returns null if the user does not exist. */
