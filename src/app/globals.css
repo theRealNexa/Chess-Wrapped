@@ -33,18 +33,22 @@ body {
 .form .cta { margin-top: 0; }
 
 /* Story */
-.story { position: relative; width: 100%; max-width: 440px; height: 100dvh; max-height: 820px; margin: 0 auto; overflow: hidden; }
-.progress { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px; z-index: 3; }
+.story {
+  position: relative; width: 100%; max-width: 440px; height: 100dvh; max-height: 820px; margin: 0 auto; overflow: hidden;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.progress { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px; z-index: 3; pointer-events: none; }
 .seg { flex: 1; height: 3px; border-radius: 2px; background: #ffffff2e; overflow: hidden; }
 .seg i { display: block; height: 100%; width: 0; background: var(--text); }
-.seg.done i { width: 100%; }
-.seg.active i { animation: fillbar linear forwards; }
-.seg.active:last-child i { width: 100%; animation: none; }
-@keyframes fillbar { to { width: 100%; } }
 
-.zone { position: absolute; top: 0; bottom: 0; border: 0; background: transparent; z-index: 1; cursor: pointer; }
-.zone.left { left: 0; width: 30%; }
-.zone.right { right: 0; width: 70%; }
+/* Invisible tap layer: left 30% = back, right 70% = forward, hold = pause. No visual feedback. */
+.tap {
+  position: absolute; inset: 0; z-index: 1;
+  background: transparent; outline: none;
+  -webkit-tap-highlight-color: transparent; touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  cursor: default;
+}
 
 .slide { position: absolute; inset: 0; padding: 4rem 1.75rem 2rem; display: flex; flex-direction: column; justify-content: center; z-index: 2; pointer-events: none; animation: rise .5s ease both; }
 .slide .cta { pointer-events: auto; }
