@@ -3,16 +3,38 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import Link from "next/link";
 import type { YearSummary } from "@/lib/stats";
+import "./story-habits.css";
 
 const SLIDE_MS = 7000;
 const HOLD_MS = 200; // press longer than this = hold-to-pause, not a tap
 const LEFT_ZONE = 0.3; // left 30% of the screen goes back, the rest goes forward
 const LABEL = { bullet: "Bullet", blitz: "Blitz", rapid: "Rapid", daily: "Daily" } as const;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November"];
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const BAR_MAX_PX = 110;
 const fmt = (n: number) => n.toLocaleString("en-US");
 
+/** "2026-03-14" -> "Mar 14" */
+function fmtDate(iso: string) {
+  const [, m, d] = iso.split("-").map(Number);
+  return `${MONTHS[m - 1].slice(0, 3)} ${d}`;
+}
+
 function buildSlides(d: YearSummary): ReactNode[] {
-  const { total, modes, mostPlayed } = d;
+  const { total, modes, mostPlayed, habits: h } = d;
   const top = modes.find((m) => m.mode === mostPlayed);
+
+  const maxMonth = Math.max(...h.monthly, 1);
+  const busiestTime = h.mostActiveTimeOfDay !== null ? h.timeOfDay[h.mostActiveTimeOfDay] : null;
+  const topTimeIdx = h.mostActiveTimeOfDay;
+  const bw = h.white.winRate;
+  const bb = h.black.winRate;
+  const colorHeadline =
+    h.white.games === 0 || h.black.games === 0
+      ? "White or Black?"
+      : bw === bb
+        ? "Equally strong with both colors"
+        : `You win more as ${bw > bb ? "White" : "Black"}`;
 
   return [
     // 1. Welcome
@@ -80,7 +102,86 @@ function buildSlides(d: YearSummary): ReactNode[] {
       <p className="hint">Current and best ratings are all-time, not limited to {d.periodLabel}.</p>
     </>,
 
-    // 6. End
+    // 6. Busiest month + games per day
+    <>
+      <p className="eyebrow">Your busiest month</p>
+      <h2 className="name">{h.mostActiveMonth !== null ? MONTHS[h.mostActiveMonth] : "—"}</h2>
+      <p className="sub">
+        {h.mostActiveMonth !== null ? `${fmt(h.monthly[h.mostActiveMonth])} games · ` : ""}
+        {fmt(h.activeDays)} active days · {h.avgPerActiveDay} games a day
+      </p>
+      <div className="months">
+        {h.monthly.map((g, n) => (
+          <div key={n} className={n === h.mostActiveMonth ? "mcol top" : "mcol"}>
+            <div className="mbar" style={{ height: `${Math.max(3, (g / maxMonth) * BAR_MAX_PX)}px` }} />
+            <span>{MONTHS[n][0]}</span>
+          </div>
+        ))}
+      </div>
+      {h.busiestDay && (
+        <p className="hint">
+          Busiest single day: {fmtDate(h.busiestDay.date)} · {fmt(h.busiestDay.games)} games
+        </p>
+      )}
+    </>,
+
+    // 7. When you play
+    <>
+      <p className="eyebrow">When you play</p>
+      <h2 className="name">{busiestTime ? busiestTime.label : "—"}</h2>
+      {busiestTime && <p className="sub">{busiestTime.range} was your busiest stretch of the day</p>}
+      <div className="bars" style={{ marginTop: "1.75rem" }}>
+        {h.timeOfDay.map((t, n) => (
+          <div key={t.label} className={n === topTimeIdx ? "row top" : "row"}>
+            <div className="rowhead">
+              <span>{t.label} <small className="range">{t.range}</small></span>
+              <span>{fmt(t.games)} games</span>
+            </div>
+            <div className="track">
+              <div className="fill" style={{ width: `${total.games ? (t.games / total.games) * 100 : 0}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="hint">
+        {h.mostActiveWeekday !== null
+          ? `Most active day of the week: ${WEEKDAYS[h.mostActiveWeekday]} · ${fmt(h.byWeekday[h.mostActiveWeekday])} games · `
+          : ""}
+        times in {h.timeZone}
+      </p>
+    </>,
+
+    // 8. White vs Black
+    <>
+      <p className="eyebrow">White vs Black</p>
+      <h2 className="mid">{colorHeadline}</h2>
+      <div className="split two">
+        <div><b>{bw}%</b><span>White · {fmt(h.white.games)} games</span></div>
+        <div><b>{bb}%</b><span>Black · {fmt(h.black.games)} games</span></div>
+      </div>
+      <p className="hint">Win rate by color</p>
+    </>,
+
+    // 9. Most-played time control
+    <>
+      <p className="eyebrow">Your most-played time control</p>
+      <h2 className="name">{h.mostPlayedControl ?? "—"}</h2>
+      <div className="bars" style={{ marginTop: "1.75rem" }}>
+        {h.timeControls.map((c, n) => (
+          <div key={c.control} className={n === 0 ? "row top" : "row"}>
+            <div className="rowhead">
+              <span>{c.control}</span>
+              <span>{fmt(c.games)} games</span>
+            </div>
+            <div className="track">
+              <div className="fill" style={{ width: `${total.games ? (c.games / total.games) * 100 : 0}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </>,
+
+    // 10. End
     <>
       <p className="eyebrow">That’s your year</p>
       <h2 className="mid">See you on the board.</h2>
