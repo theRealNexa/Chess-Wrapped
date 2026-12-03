@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource/noto-sans-symbols-2/symbols-400.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Chess Wrapped",
-  description: "Your chess year, wrapped. January \u2014 November 2026.",
+  title: "Checkback",
+  description: "Check back on your chess year. January \u2014 November 2026.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,7 +1,8 @@
 /* Section 2: playing habits */
 
 .name {
-  font-size: clamp(2.6rem, 13vw, 3.8rem);
+  font-size: clamp(2.1rem, 10vw, 2.8rem);
+  letter-spacing: -.03em;
   line-height: 1;
   margin: 0;
   font-weight: 800;
@@ -9,14 +10,14 @@
 }
 
 .split.two { grid-template-columns: 1fr 1fr; }
-.split.two b { font-size: 2rem; }
+.split.two b { font-size: 1.6rem; }
 
 .months {
   display: grid;
   grid-template-columns: repeat(11, 1fr);
   gap: 6px;
-  height: 150px;
-  margin-top: 1.75rem;
+  height: 130px;
+  margin-top: 1.25rem;
   align-items: stretch;
 }
 .mcol {
@@ -33,7 +34,7 @@
 .mbar {
   width: 100%;
   min-height: 3px;
-  background: #4f7d31;
+  background: var(--bar);
   border-radius: 4px 4px 0 0;
   transform-origin: bottom;
   animation: growY .9s ease both;

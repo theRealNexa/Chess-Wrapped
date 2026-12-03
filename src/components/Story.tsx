@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import Link from "next/link";
+import ChessScene, { type SceneName } from "./ChessScene";
+import ShareCard from "./ShareCard";
 import type { YearSummary } from "@/lib/stats";
 import "./story-habits.css";
 
-const SLIDE_MS = 7000;
+const INTRO_MS = 1800; // chess move before the result lands
+const READ_MS = 5500;
 const HOLD_MS = 200; // press longer than this = hold-to-pause, not a tap
 const LEFT_ZONE = 0.3; // left 30% of the screen goes back, the rest goes forward
 const LABEL = { bullet: "Bullet", blitz: "Blitz", rapid: "Rapid", daily: "Daily" } as const;
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November"];
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const BAR_MAX_PX = 110;
+const BAR_MAX_PX = 96;
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 /** "2026-03-14" -> "Mar 14" */
@@ -20,7 +22,26 @@ function fmtDate(iso: string) {
   return `${MONTHS[m - 1].slice(0, 3)} ${d}`;
 }
 
-function buildSlides(d: YearSummary): ReactNode[] {
+interface Slide {
+  scene: SceneName;
+  teaser: string;
+  theme: "walnut" | "felt" | "ivory" | "plum" | "ink";
+  content: ReactNode;
+}
+
+const INTROS: Omit<Slide, "content">[] = [
+  { scene: "knight", teaser: "Setting the board…", theme: "walnut" },
+  { scene: "rook", teaser: "Counting every game…", theme: "felt" },
+  { scene: "promotion", teaser: "How often did you win?", theme: "ivory" },
+  { scene: "race", teaser: "Which clock suits you?", theme: "plum" },
+  { scene: "royal", teaser: "Where do you stand?", theme: "ink" },
+  { scene: "tour", teaser: "One month stood out…", theme: "felt" },
+  { scene: "bishop", teaser: "When do you strike?", theme: "walnut" },
+  { scene: "faceoff", teaser: "Light or dark?", theme: "ivory" },
+  { scene: "queen", teaser: "Your favourite tempo…", theme: "plum" },
+];
+
+function buildSlides(d: YearSummary): Slide[] {
   const { total, modes, mostPlayed, habits: h } = d;
   const top = modes.find((m) => m.mode === mostPlayed);
 
@@ -36,7 +57,7 @@ function buildSlides(d: YearSummary): ReactNode[] {
         ? "Equally strong with both colors"
         : `You win more as ${bw > bb ? "White" : "Black"}`;
 
-  return [
+  const bodies: ReactNode[] = [
     // 1. Welcome
     <>
       <p className="eyebrow">@{d.username}</p>
@@ -180,23 +201,19 @@ function buildSlides(d: YearSummary): ReactNode[] {
         ))}
       </div>
     </>,
-
-    // 10. End
-    <>
-      <p className="eyebrow">That’s your year</p>
-      <h2 className="mid">See you on the board.</h2>
-      <Link href="/" className="cta">Check another player</Link>
-    </>,
   ];
+
+  return bodies.map((content, n) => ({ ...INTROS[n], content }));
 }
 
 export default function Story({ data }: { data: YearSummary }) {
   const slides = useMemo(() => buildSlides(data), [data]);
-  const last = slides.length - 1;
+  const last = slides.length; // the share card comes after the result slides
 
   const [i, setI] = useState(0);
   const [progress, setProgress] = useState(0); // 0..1 for the current slide
   const [paused, setPaused] = useState(false);
+  const [revealed, setRevealed] = useState(false);
 
   const elapsed = useRef(0);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -209,6 +226,7 @@ export default function Story({ data }: { data: YearSummary }) {
   useEffect(() => {
     elapsed.current = 0;
     setProgress(0);
+    setRevealed(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, [i]);
 
   // Progress clock. Stops while paused and resumes from where it left off.
@@ -219,7 +237,8 @@ export default function Story({ data }: { data: YearSummary }) {
     const tick = (now: number) => {
       elapsed.current += now - prevT;
       prevT = now;
-      const p = Math.min(elapsed.current / SLIDE_MS, 1);
+      if (elapsed.current >= INTRO_MS) setRevealed(true);
+      const p = Math.min(elapsed.current / (INTRO_MS + READ_MS), 1);
       setProgress(p);
       if (p >= 1) {
         setI((n) => Math.min(n + 1, last));
@@ -265,10 +284,12 @@ export default function Story({ data }: { data: YearSummary }) {
     else next();
   }
 
+  const slide = i < last ? slides[i] : null;
+
   return (
-    <main className="story">
+    <main className={`story ${slide?.theme ?? "walnut"}`}>
       <div className="progress">
-        {slides.map((_, n) => (
+        {Array.from({ length: last + 1 }, (_, n) => (
           <div key={n} className="seg">
             <i
               style={{
@@ -278,20 +299,33 @@ export default function Story({ data }: { data: YearSummary }) {
           </div>
         ))}
       </div>
+      <p className="brand">♞ Checkback</p>
 
-      {/* One invisible layer: the screen is split by position, with no visible controls. */}
-      <div
-        className="tap"
-        onPointerDown={onPointerDown}
-        onPointerUp={(e) => onPointerEnd(e, false)}
-        onPointerCancel={(e) => onPointerEnd(e, true)}
-        onPointerLeave={(e) => onPointerEnd(e, true)}
-        onContextMenu={(e) => e.preventDefault()}
-      />
-
-      <section key={i} className="slide">
-        {slides[i]}
-      </section>
+      {slide ? (
+        <>
+          {/* One invisible layer: the screen is split by position, with no visible controls. */}
+          <div
+            className="tap"
+            onPointerDown={onPointerDown}
+            onPointerUp={(e) => onPointerEnd(e, false)}
+            onPointerCancel={(e) => onPointerEnd(e, true)}
+            onPointerLeave={(e) => onPointerEnd(e, true)}
+            onContextMenu={(e) => e.preventDefault()}
+          />
+          <section key={i} className="slide" aria-live="polite">
+            {revealed ? (
+              <div className="reveal">{slide.content}</div>
+            ) : (
+              <div className="intro">
+                <ChessScene name={slide.scene} duration={INTRO_MS} paused={paused} />
+                <p>{slide.teaser}</p>
+              </div>
+            )}
+          </section>
+        </>
+      ) : (
+        <ShareCard data={data} onReplay={() => setI(0)} />
+      )}
     </main>
   );
 }
