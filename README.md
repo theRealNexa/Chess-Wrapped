@@ -11,35 +11,47 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000, enter a Chess.com username.
+Open http://localhost:3000, enter a Chess.com username. Tap right/left to move between stories, hold to pause.
 
 ## Status
 
-**Section 1 — Your Chess Year at a Glance** (MVP)
+**Section 1 — Your Chess Year at a Glance**
 
 - Total games, wins / draws / losses, win / draw / loss rates
 - Mode breakdown and most-played mode
 - Current and best rating per mode
+
+**Section 2 — Your Playing Habits**
+
+- Busiest month, active days, average games per active day, busiest single day
+- Time of day (night / morning / afternoon / evening) and most active weekday
+- White vs Black games and win rates
+- Most-played time control (top 3)
 
 ### Data sources
 
 | Endpoint | Used for |
 | --- | --- |
 | `/pub/player/{username}/stats` | Current and best ratings (all-time, **not** limited to the period) |
-| `/pub/player/{username}/games/{year}/{month}` | Period totals (Jan–Nov 2026), the source of truth for all counts |
+| `/pub/player/{username}/games/{year}/{month}` | Everything else, built from Jan–Nov 2026 archives |
 
-Notes: games are filtered by `end_time` and de-duplicated by game URL; archives are fetched serially and cached for 12 hours, per Chess.com's API guidance.
+### Notes
+
+- Games are filtered by `end_time` and de-duplicated by game URL.
+- Archives are fetched serially and cached for 12 hours, per Chess.com's API guidance.
+- **Time zone:** days, months and times of day are read in the visitor's browser time zone (passed as `?tz=`, falls back to UTC). The period is Jan 1 – Nov 30 on the player's own calendar, so a few games near the boundaries can differ by zone.
 
 ## Roadmap
 
-- **Section 2 — Your Playing Habits:** most active month/day/time, games per day, White vs Black win rates, most-played time control
+- Next section: TBD
 
 ## Structure
 
 ```
 src/lib/chesscom.ts            API client + types
-src/lib/stats.ts               Section 1 calculations
+src/lib/stats.ts               Section 1 + 2 calculations
 src/components/Story.tsx       Tap-through story UI
+src/components/story-habits.css  Section 2 slide styles
 src/components/UsernameForm.tsx
 src/app/page.tsx               Landing
 src/app/wrapped/[username]/    Wrapped route
