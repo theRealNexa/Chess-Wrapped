@@ -1,6 +1,6 @@
-# Chess-Wrapped
+# Checkback
 
-Your chess year, wrapped: a story-style recap built from the public Chess.com API.
+Check back on your chess year: a story-style recap built from the public Chess.com API.
 
 **Reporting period:** January 1 – November 30, 2026 · **Modes:** Bullet, Blitz, Rapid, Daily · standard chess only (no variants)
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000, enter a Chess.com username. Tap right/left to move between stories, hold to pause.
+Open http://localhost:3000, enter a Chess.com username. Tap right/left to move between stories, hold to pause. Each slide opens with a short chess move, and the last one is a share card (3 styles, 3 colour sets, save or share). The phone share sheet needs HTTPS; elsewhere Share saves the image.
 
 ## Status
 
@@ -56,6 +56,9 @@ src/lib/wrapped.ts             Fetch + summarize, cached
 src/components/Story.tsx       Tap-through story UI
 src/components/WrappedGate.tsx 5s minimum loader + sound toggle
 src/components/ChessLoader.tsx Knight animation
+src/components/ChessScene.tsx  Chess move before each result
+src/components/ShareCard.tsx   Share/save screen
+src/lib/cards.ts               Canvas share cards
 src/lib/beat.ts                Background beat (Web Audio, no files)
 src/components/story-habits.css  Section 2 slide styles
 src/components/UsernameForm.tsx
