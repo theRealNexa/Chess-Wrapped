@@ -1,0 +1,70 @@
+:root {
+  --bg: #0f1410;
+  --card: #1a221b;
+  --text: #f2f5ee;
+  --muted: #9aa797;
+  --accent: #7fc34b;
+  --accent-2: #f5c542;
+  --danger: #e5675a;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: radial-gradient(120% 80% at 50% 0%, #1d2a1c 0%, var(--bg) 60%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .8rem; color: var(--accent); margin: 0 0 1rem; }
+.hero { font-size: clamp(2.6rem, 11vw, 4rem); line-height: 1; margin: 0 0 1rem; font-weight: 800; }
+.big { font-size: clamp(4.5rem, 24vw, 8rem); line-height: 1; margin: 0; font-weight: 800; color: var(--accent-2); }
+.mid { font-size: clamp(1.8rem, 8vw, 2.6rem); line-height: 1.1; margin: 0 0 1.5rem; font-weight: 700; }
+.sub { color: var(--muted); font-size: 1.05rem; margin: .75rem 0 0; }
+.hint { color: var(--muted); font-size: .85rem; margin-top: 1.5rem; }
+.error { color: var(--danger); font-size: .9rem; margin: 0; }
+
+/* Landing + messages */
+.landing { min-height: 100dvh; max-width: 480px; margin: 0 auto; padding: 2rem 1.5rem; display: flex; flex-direction: column; justify-content: center; }
+.form { display: flex; flex-direction: column; gap: .75rem; margin-top: 1.75rem; }
+.form input { padding: .95rem 1rem; border-radius: 12px; border: 1px solid #2d3a2d; background: var(--card); color: var(--text); font-size: 1rem; }
+.form input:focus { outline: 2px solid var(--accent); }
+.cta { display: inline-block; text-align: center; padding: .95rem 1.25rem; border: 0; border-radius: 12px; background: var(--accent); color: #0f1410; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; margin-top: 1rem; }
+.form .cta { margin-top: 0; }
+
+/* Story */
+.story { position: relative; width: 100%; max-width: 440px; height: 100dvh; max-height: 820px; margin: 0 auto; overflow: hidden; }
+.progress { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px; z-index: 3; }
+.seg { flex: 1; height: 3px; border-radius: 2px; background: #ffffff2e; overflow: hidden; }
+.seg i { display: block; height: 100%; width: 0; background: var(--text); }
+.seg.done i { width: 100%; }
+.seg.active i { animation: fillbar linear forwards; }
+.seg.active:last-child i { width: 100%; animation: none; }
+@keyframes fillbar { to { width: 100%; } }
+
+.zone { position: absolute; top: 0; bottom: 0; border: 0; background: transparent; z-index: 1; cursor: pointer; }
+.zone.left { left: 0; width: 30%; }
+.zone.right { right: 0; width: 70%; }
+
+.slide { position: absolute; inset: 0; padding: 4rem 1.75rem 2rem; display: flex; flex-direction: column; justify-content: center; z-index: 2; pointer-events: none; animation: rise .5s ease both; }
+.slide .cta { pointer-events: auto; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+.split { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-top: 2rem; }
+.split div { background: var(--card); border-radius: 14px; padding: 1rem .5rem; text-align: center; }
+.split b { display: block; font-size: 1.6rem; }
+.split span { color: var(--muted); font-size: .8rem; }
+
+.bars { display: flex; flex-direction: column; gap: 1.1rem; }
+.row .rowhead { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: .4rem; }
+.row .track { height: 12px; border-radius: 6px; background: var(--card); overflow: hidden; }
+.row .fill { height: 100%; background: #4f7d31; border-radius: 6px; transform-origin: left; animation: grow .9s ease both; }
+.row.top .fill { background: var(--accent-2); }
+.row small { color: var(--muted); }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.ratings { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+.ratings div { background: var(--card); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: .15rem; }
+.ratings span { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
+.ratings b { font-size: 2rem; }
+.ratings small { color: var(--muted); }
