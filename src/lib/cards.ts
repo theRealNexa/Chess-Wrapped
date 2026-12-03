@@ -1,4 +1,5 @@
 // Share cards drawn on a canvas, so the preview is exactly the image that gets saved.
+import { fmt as n, fmtDuration, MODE_LABEL, MONTHS } from "./format";
 import type { YearSummary } from "./stats";
 
 export const CARD_STYLES = ["Board", "Headline", "Scoresheet"] as const;
@@ -17,11 +18,6 @@ export const CARD_H = 1920;
 const SANS = '"Space Grotesk Variable", system-ui, sans-serif';
 const MONO = '"JetBrains Mono Variable", ui-monospace, monospace';
 const PIECES = '"Noto Sans Symbols 2"';
-const MODE = { bullet: "Bullet", blitz: "Blitz", rapid: "Rapid", daily: "Daily" } as const;
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November"];
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const n = (v: number) => v.toLocaleString("en-US");
-
 export async function loadCardFonts() {
   await Promise.all([
     document.fonts.load(`700 100px ${SANS}`),
@@ -32,13 +28,17 @@ export async function loadCardFonts() {
 
 function facts(d: YearSummary) {
   const h = d.habits;
-  const top = d.modes.find((m) => m.mode === d.mostPlayed);
+  const x = d.insights;
   return {
-    mode: d.mostPlayed ? MODE[d.mostPlayed] : "—",
-    rating: top?.currentRating != null ? String(top.currentRating) : "—",
+    mode: d.mostPlayed ? MODE_LABEL[d.mostPlayed] : "—",
     month: h.mostActiveMonth !== null ? MONTHS[h.mostActiveMonth] : "—",
-    day: h.mostActiveWeekday !== null ? WEEKDAYS[h.mostActiveWeekday] : "—",
-    control: h.mostPlayedControl ?? "—",
+    dailyStreak: x.dailyStreak ? `${n(x.dailyStreak.days)} day${x.dailyStreak.days === 1 ? "" : "s"}` : "—",
+    winStreak: n(x.winStreak?.games ?? 0),
+    playtime: x.playtime.games ? `≈${fmtDuration(x.playtime.seconds)}` : "—",
+    opening: x.favouriteOpening?.name ?? "—",
+    label: d.repertoire?.classification ?? "—",
+    style: x.style ? `${x.style.tone}, ${x.style.initiative.toLowerCase()}` : "—",
+    friend: x.bestFriend ? `@${x.bestFriend.name}` : "—",
   };
 }
 
@@ -92,38 +92,38 @@ export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: C
   label("Chess.com public data", 640, 1848);
 
   if (style === "Board") {
-    tile(80, 250, 920, 340, "Games played", n(total.games), 200, true);
-    tile(80, 614, 448, 270, "Win rate", `${total.winRate}%`, 110);
-    tile(552, 614, 448, 270, "Main mode", f.mode, 110);
-    tile(80, 908, 448, 230, `${f.mode} rating now`, f.rating);
-    tile(552, 908, 448, 230, "Active days", n(h.activeDays));
-    tile(80, 1162, 448, 230, "Best month", f.month);
-    tile(552, 1162, 448, 230, "Best weekday", f.day);
-    label("Games by month", 80, 1470);
-    months(1500, 210);
+    tile(80, 250, 920, 320, "Games played", n(total.games), 190, true);
+    tile(80, 594, 448, 230, "Win rate", `${total.winRate}%`, 96);
+    tile(552, 594, 448, 230, "Playtime", f.playtime, 96);
+    tile(80, 848, 448, 220, "Daily streak", f.dailyStreak);
+    tile(552, 848, 448, 220, "Winning streak", f.winStreak);
+    tile(80, 1092, 920, 210, "Favourite opening", f.opening);
+    tile(80, 1326, 448, 200, "Opening type", f.label, 56);
+    tile(552, 1326, 448, 200, "Style", f.style, 56);
+    label("Games by month", 80, 1590);
+    months(1610, 130);
   } else if (style === "Headline") {
     text("This year I played", 80, 360, 70);
     text(n(total.games), 70, 690, 360, { color: theme.accent, max: 920 });
     text("games of chess.", 80, 810, 90);
     text(`${n(total.wins)}W · ${n(total.draws)}D · ${n(total.losses)}L`, 80, 900, 44, { font: MONO, weight: 500 });
-    tile(80, 990, 448, 240, "Win rate", `${total.winRate}%`, 90);
-    tile(552, 990, 448, 240, "Main mode", f.mode, 90);
-    tile(80, 1254, 448, 240, "Best month", f.month);
-    tile(552, 1254, 448, 240, "Top time control", f.control);
+    tile(80, 990, 448, 240, "Daily streak", f.dailyStreak, 80);
+    tile(552, 990, 448, 240, "Winning streak", f.winStreak, 80);
+    tile(80, 1254, 920, 240, "Favourite opening", f.opening, 80);
     text("♜♞♝♛♚♝♞♜", CARD_W / 2, 1690, 118, { font: PIECES, weight: 400, align: "center", max: 920, color: theme.accent });
   } else {
     const rows: [string, string][] = [
       ["Games", n(total.games)],
-      ["Won", n(total.wins)],
-      ["Drawn", n(total.draws)],
-      ["Lost", n(total.losses)],
       ["Win rate", `${total.winRate}%`],
-      ["White win rate", h.white.games ? `${h.white.winRate}%` : "—"],
-      ["Black win rate", h.black.games ? `${h.black.winRate}%` : "—"],
-      ["Main mode", f.mode],
-      ["Time control", f.control],
+      ["Playtime", f.playtime],
+      ["Daily streak", f.dailyStreak],
+      ["Winning streak", f.winStreak],
       ["Best month", f.month],
-      ["Best weekday", f.day],
+      ["Main mode", f.mode],
+      ["Favourite opening", f.opening],
+      ["Opening type", f.label],
+      ["Style", f.style],
+      ["Best friend", f.friend],
       ["Active days", n(h.activeDays)],
     ];
     label("Scoresheet", 80, 300, theme.accent);
@@ -134,8 +134,8 @@ export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: C
         ctx.fillRect(80, y, 920, 115);
       }
       text(`${i + 1}.`, 110, y + 72, 32, { font: MONO, weight: 500, color: theme.accent });
-      text(name, 200, y + 74, 40, { weight: 500, max: 420 });
-      text(value, 970, y + 76, 52, { align: "right", max: 360 });
+      text(name, 200, y + 74, 40, { weight: 500, max: 380 });
+      text(value, 970, y + 76, 52, { align: "right", max: 380 });
     });
   }
 }
