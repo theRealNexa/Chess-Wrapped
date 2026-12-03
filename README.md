@@ -1,6 +1,6 @@
-# Checkback
+# ChessWrapped
 
-Check back on your chess year: a story-style recap built from the public Chess.com API.
+Your chess year, wrapped: a story-style recap built from the public Chess.com API.
 
 **Reporting period:** January 1 – November 30, 2026 · **Modes:** Bullet, Blitz, Rapid, Daily · standard chess only (no variants)
 
@@ -43,6 +43,14 @@ Open http://localhost:3000, enter a Chess.com username. Tap right/left to move b
 - The computed summary (not the raw archives) is cached for 12 hours per username and time zone.
 - **Time zone:** days, months and times of day are read in the visitor's browser time zone (passed as `?tz=`, falls back to UTC). The period is Jan 1 – Nov 30 on the player's own calendar, so a few games near the boundaries can differ by zone.
 
+**Opening Repertoire**
+
+- Openings are read from each game's PGN headers and grouped by family (variations merged), both colours together
+- Core repertoire: from the most-played opening down, stopping at the first drop of more than 30%, or at an opening with under 10% of games (the core can be empty)
+- No label below 20 recognised-opening games
+- Loyalty = core games ÷ recognised-opening games
+- Classification cut-offs (75 / 60 / 40 / 25%) are **provisional**. Check them with `node scripts/loyalty.mjs user1 user2 ...`
+
 ## Roadmap
 
 - Next section: TBD
@@ -52,6 +60,8 @@ Open http://localhost:3000, enter a Chess.com username. Tap right/left to move b
 ```
 src/lib/chesscom.ts            API client + types
 src/lib/stats.ts               Section 1 + 2 calculations
+src/lib/openings.ts            Opening repertoire rules
+scripts/loyalty.mjs            Loyalty figures for calibrating labels
 src/lib/wrapped.ts             Fetch + summarize, cached
 src/components/Story.tsx       Tap-through story UI
 src/components/WrappedGate.tsx 5s minimum loader + sound toggle
