@@ -51,6 +51,21 @@ Open http://localhost:3000, enter a Chess.com username. Tap right/left to move b
 - Loyalty = core games ÷ recognised-opening games
 - Classification cut-offs (75 / 60 / 40 / 25%) are **provisional**. Check them with `node scripts/loyalty.mjs user1 user2 ...`
 
+## Recap insights
+
+| Slide | How it is worked out |
+| --- | --- |
+| Daily / winning streak | Consecutive calendar days with a game; consecutive wins (a draw ends it) |
+| Playing time | Hour and time of day when games ended |
+| Total playtime | PGN start to end time; time control if missing. Live games only |
+| Best friend | Most-played opponent (at least 2 games) |
+| Repertoire evolution | Top opening in Jan–Mar, Apr–Jun, Jul–Sep, Oct–Nov |
+| Competitive edge | Opponent more than 25 points above or below, using post-game ratings |
+| Playing style | Checks and non-recapture captures compared with opponents'; who struck first. No engine |
+| Around the world | Country on up to 100 opponent profiles, loaded in the background |
+
+Not built yet: the optional Stockfish chapter.
+
 ## Roadmap
 
 - Next section: TBD
@@ -62,6 +77,10 @@ src/lib/chesscom.ts            API client + types
 src/lib/stats.ts               Section 1 + 2 calculations
 src/lib/openings.ts            Opening repertoire rules
 scripts/loyalty.mjs            Loyalty figures for calibrating labels
+src/lib/insights.ts            Recap insight calculations
+src/lib/countries.ts           Opponent countries
+src/app/api/countries/         Background countries lookup
+src/components/slides.tsx      Slide content
 src/lib/wrapped.ts             Fetch + summarize, cached
 src/components/Story.tsx       Tap-through story UI
 src/components/WrappedGate.tsx 5s minimum loader + sound toggle

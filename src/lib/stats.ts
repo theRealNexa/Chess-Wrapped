@@ -1,4 +1,5 @@
 import { MODES, PERIOD, type ChessComGame, type Mode, type PlayerStats } from "./chesscom";
+import { buildInsights, type GameRecord, type Insights } from "./insights";
 import { analyseRepertoire, openingName, type Repertoire } from "./openings";
 
 const DRAW_RESULTS = new Set([
@@ -66,6 +67,7 @@ export interface YearSummary {
   modes: ModeSummary[];
   habits: Habits;
   repertoire: Repertoire | null;
+  insights: Insights;
 }
 
 const pct = (n: number, total: number) => (total ? Math.round((n / total) * 1000) / 10 : 0);
@@ -177,6 +179,7 @@ export function summarize(
   const perDay = new Map<string, number>();
   const controls = new Map<string, number>();
   const openings = new Map<string, number>();
+  const records: GameRecord[] = [];
 
   for (const g of games) {
     if (seen.has(g.url)) continue;
@@ -205,6 +208,23 @@ export function summarize(
     controls.set(control, (controls.get(control) ?? 0) + 1);
     const opening = openingName(g.pgn, g.eco);
     if (opening) openings.set(opening, (openings.get(opening) ?? 0) + 1);
+
+    const rival = isWhite ? g.black : g.white;
+    records.push({
+      endTime: g.end_time,
+      date: when.date,
+      month: when.month,
+      hour: when.hour,
+      outcome,
+      isWhite,
+      live: mode !== "daily",
+      timeControl: g.time_control ?? "",
+      opponent: rival.username,
+      myRating: side.rating,
+      oppRating: rival.rating,
+      opening,
+      pgn: g.pgn ?? "",
+    });
   }
 
   const modes: ModeSummary[] = MODES.map((mode) => {
@@ -237,6 +257,7 @@ export function summarize(
     mostPlayed: top && top.games > 0 ? top.mode : null,
     modes,
     repertoire: analyseRepertoire(openings),
+    insights: buildInsights(records),
     habits: {
       timeZone,
       activeDays,

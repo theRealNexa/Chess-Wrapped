@@ -95,6 +95,11 @@ export function getStats(username: string) {
   return getJson<PlayerStats>(`${username}/stats`);
 }
 
+/** Public profile; `country` is a URL ending in the country code. */
+export function getProfile(username: string) {
+  return getJson<{ country?: string }>(username);
+}
+
 /** Monthly archives, fetched serially (Chess.com asks clients not to parallelize). */
 export async function getPeriodGames(username: string): Promise<ChessComGame[]> {
   const all: ChessComGame[] = [];

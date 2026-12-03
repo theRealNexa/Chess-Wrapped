@@ -77,6 +77,10 @@ body {
 .ratings span { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
 .ratings b { font-size: 1.5rem; }
 .ratings small { color: var(--muted); }
+/* Long names (openings, usernames) */
+.slide .name, .slide .mid { overflow-wrap: anywhere; }
+.slide .split span { display: block; line-height: 1.35; }
+
 /* Slide themes */
 .story { --bar: #4f7d31; color: var(--text); background: var(--bg); transition: background-color .35s; }
 .story.walnut { --bg: #17120f; --card: #2a211b; --text: #f6efe3; --muted: #b3a595; --accent: #e8b04b; --accent-2: #f2c66d; --bar: #7a5a36; }
