@@ -4,11 +4,19 @@ export type Mode = (typeof MODES)[number];
 // Reporting period: Jan 1 - Nov 30, 2026 (end is exclusive: Dec 1 00:00 UTC).
 export const PERIOD = {
   label: "January — November 2026",
-  year: 2026,
-  months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
   start: Date.UTC(2026, 0, 1) / 1000,
   end: Date.UTC(2026, 11, 1) / 1000,
 };
+
+// Archives to fetch: the period plus one month on each side, because a game near a
+// boundary can sit in a neighbouring month's archive on the player's own calendar.
+// summarize() trims to the exact dates.
+const ARCHIVES = [
+  "2025/12",
+  ...Array.from({ length: 12 }, (_, i) => `2026/${String(i + 1).padStart(2, "0")}`),
+];
+
+export const REVALIDATE_SECONDS = 60 * 60 * 12;
 
 export interface Side {
   username: string;
@@ -46,14 +54,38 @@ const HEADERS = {
 };
 
 // Chess.com refreshes endpoints at most every 12h, so cache for that long.
-async function getJson<T>(path: string): Promise<T | null> {
+// Waits before the 2nd and 3rd attempts.
+const RETRY_DELAYS_MS = [1000, 3000];
+const REQUEST_TIMEOUT_MS = 15_000;
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Rate limits, server errors and network failures are worth retrying. */
+const isTemporary = (e: unknown) =>
+  !(e instanceof ChessComError) || e.status === 429 || e.status >= 500;
+
+// Responses are not cached here; see getYearSummary() in wrapped.ts.
+async function getOnce<T>(path: string): Promise<T | null> {
   const res = await fetch(`${BASE}/${path}`, {
     headers: HEADERS,
-    next: { revalidate: 60 * 60 * 12 },
+    cache: "no-store",
+    // The signal also stops React reusing a failed response when we retry.
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (res.status === 404) return null;
   if (!res.ok) throw new ChessComError(res.status, `Chess.com API error ${res.status}`);
   return (await res.json()) as T;
+}
+
+/** Retries one request, so a single bad month doesn't throw away the others. */
+async function getJson<T>(path: string): Promise<T | null> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await getOnce<T>(path);
+    } catch (e) {
+      if (attempt >= RETRY_DELAYS_MS.length || !isTemporary(e)) throw e;
+      await sleep(RETRY_DELAYS_MS[attempt]);
+    }
+  }
 }
 
 /** Returns null if the user does not exist. */
@@ -64,11 +96,8 @@ export function getStats(username: string) {
 /** Monthly archives, fetched serially (Chess.com asks clients not to parallelize). */
 export async function getPeriodGames(username: string): Promise<ChessComGame[]> {
   const all: ChessComGame[] = [];
-  for (const m of PERIOD.months) {
-    const mm = String(m).padStart(2, "0");
-    const data = await getJson<{ games: ChessComGame[] }>(
-      `${username}/games/${PERIOD.year}/${mm}`
-    );
+  for (const month of ARCHIVES) {
+    const data = await getJson<{ games: ChessComGame[] }>(`${username}/games/${month}`);
     if (data?.games) all.push(...data.games);
   }
   return all;

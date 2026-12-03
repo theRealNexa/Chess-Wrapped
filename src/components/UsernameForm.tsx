@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { unlockAudio } from "@/lib/beat";
 
 const VALID = /^[A-Za-z0-9_-]{3,25}$/;
 
@@ -17,6 +18,7 @@ export default function UsernameForm() {
       setError("Enter a valid Chess.com username.");
       return;
     }
+    unlockAudio(); // this click lets the beat play on the next page
     // Days and times of day are read in the player's own time zone.
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
     router.push(`/wrapped/${encodeURIComponent(u.toLowerCase())}?tz=${encodeURIComponent(tz)}`);

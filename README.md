@@ -33,12 +33,14 @@ Open http://localhost:3000, enter a Chess.com username. Tap right/left to move b
 | Endpoint | Used for |
 | --- | --- |
 | `/pub/player/{username}/stats` | Current and best ratings (all-time, **not** limited to the period) |
-| `/pub/player/{username}/games/{year}/{month}` | Everything else, built from Jan–Nov 2026 archives |
+| `/pub/player/{username}/games/{year}/{month}` | Everything else, filtered to Jan–Nov 2026 |
 
 ### Notes
 
 - Games are filtered by `end_time` and de-duplicated by game URL.
-- Archives are fetched serially and cached for 12 hours, per Chess.com's API guidance.
+- Archives are fetched serially, from December 2025 to December 2026, so boundary games aren't missed in any time zone.
+- A request that hits a rate limit, server error or network failure is tried 3 times. If it still fails, an error is shown rather than partial totals.
+- The computed summary (not the raw archives) is cached for 12 hours per username and time zone.
 - **Time zone:** days, months and times of day are read in the visitor's browser time zone (passed as `?tz=`, falls back to UTC). The period is Jan 1 – Nov 30 on the player's own calendar, so a few games near the boundaries can differ by zone.
 
 ## Roadmap
@@ -50,7 +52,11 @@ Open http://localhost:3000, enter a Chess.com username. Tap right/left to move b
 ```
 src/lib/chesscom.ts            API client + types
 src/lib/stats.ts               Section 1 + 2 calculations
+src/lib/wrapped.ts             Fetch + summarize, cached
 src/components/Story.tsx       Tap-through story UI
+src/components/WrappedGate.tsx 5s minimum loader + sound toggle
+src/components/ChessLoader.tsx Knight animation
+src/lib/beat.ts                Background beat (Web Audio, no files)
 src/components/story-habits.css  Section 2 slide styles
 src/components/UsernameForm.tsx
 src/app/page.tsx               Landing
