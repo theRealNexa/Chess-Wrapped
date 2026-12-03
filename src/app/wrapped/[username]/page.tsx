@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Story from "@/components/Story";
-import { ChessComError, getPeriodGames, getStats } from "@/lib/chesscom";
-import { resolveTimeZone, summarize } from "@/lib/stats";
+import { ChessComError } from "@/lib/chesscom";
+import { resolveTimeZone } from "@/lib/stats";
+import { getYearSummary } from "@/lib/wrapped";
 
 const VALID = /^[A-Za-z0-9_-]{3,25}$/;
 
@@ -31,13 +32,10 @@ export default async function WrappedPage({
   }
 
   try {
-    const stats = await getStats(username);
-    if (!stats) {
+    const data = await getYearSummary(username, timeZone);
+    if (!data) {
       return <Message title="Player not found" body={`We couldn’t find “${username}” on Chess.com.`} />;
     }
-
-    const games = await getPeriodGames(username);
-    const data = summarize(username, games, stats, timeZone);
 
     if (data.total.games === 0) {
       return <Message title="No games found" body={`No standard chess games for ${username} between January and November 2026.`} />;
