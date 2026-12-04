@@ -45,7 +45,7 @@ Open http://localhost:3000, enter a Chess.com username. Tap right/left to move b
 
 **Opening Repertoire**
 
-- Openings are read from each game's PGN headers and grouped by family (variations merged), both colours together
+- Openings are grouped by family, both colours together. The family comes from the name in Chess.com's opening URL, matched against the [Lichess openings dataset](https://github.com/lichess-org/chess-openings) (CC0); the ECO code is a backup only when it covers a single family; otherwise the game is left out
 - Core repertoire: from the most-played opening down, stopping at the first drop of more than 30%, or at an opening with under 10% of games (the core can be empty)
 - No label below 20 recognised-opening games
 - Loyalty = core games ÷ recognised-opening games
@@ -76,6 +76,7 @@ Not built yet: the optional Stockfish chapter.
 src/lib/chesscom.ts            API client + types
 src/lib/stats.ts               Section 1 + 2 calculations
 src/lib/openings.ts            Opening repertoire rules
+src/lib/opening-data.json      Families and ECO codes (scripts/build-opening-data.mjs)
 scripts/loyalty.mjs            Loyalty figures for calibrating labels
 src/lib/insights.ts            Recap insight calculations
 src/lib/countries.ts           Opponent countries

@@ -1,4 +1,5 @@
-// Opening repertoire. No imports, so scripts/loyalty.mjs can use it directly.
+// Opening repertoire. Only a JSON import, so scripts/loyalty.mjs can use it directly.
+import data from "./opening-data.json" with { type: "json" };
 
 export interface Opening {
   name: string;
@@ -31,32 +32,58 @@ export interface Repertoire {
   ranked: Opening[]; // most played first; the first `coreSize` are the core
 }
 
-// The family name ends at the first of these words: "Sicilian Defense Open Dragon" -> "Sicilian Defense"
-const FAMILY_END = new Set(["Defense", "Game", "Opening", "Gambit", "Attack", "System"]);
+/** Lower case, no accents or apostrophes, single spaces: "Réti-Opening" -> "reti opening" */
+const normalise = (name: string) =>
+  name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f'’]/g, "")
+    .toLowerCase()
+    .replace(/defence/g, "defense")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
-// URL slugs lose punctuation
-const pretty = (name: string) => name.replace(/^(King|Queen|Bishop)s /, "$1's ").replace("Caro Kann", "Caro-Kann");
+// Names that belong to a family listed under another name
+const ALIASES: Record<string, string> = {
+  "Giuoco Piano": "Italian Game",
+  "Giuoco Pianissimo": "Italian Game",
+  "Closed Sicilian Defense": "Sicilian Defense",
+  "Kings Pawn Opening": "King's Pawn Game",
+  "Queens Pawn Opening": "Queen's Pawn Game",
+  "Indian Game": "Indian Defense",
+  "Birds Opening": "Bird Opening",
+  "Nimzowitsch Larsen Attack": "Nimzo-Larsen Attack",
+  "King's Pawn Opening": "King's Pawn Game",
+};
+
+// Longest first, so "Queen's Gambit Declined" wins over "Queen's Gambit"
+const LOOKUP: [string, string][] = [
+  ...data.families.map((family): [string, string] => [normalise(family), family]),
+  ...Object.entries(ALIASES).map(([alias, family]): [string, string] => [normalise(alias), family]),
+]
+  .map(([key, family]): [string, string] => [key, ALIASES[family] ?? family])
+  .sort((a, b) => b[0].length - a[0].length);
+
+const ECO_FAMILY: Record<string, string> = data.eco;
+
+/** Family whose name starts the Chess.com opening URL, e.g. ".../Ruy-Lopez-Berlin-Defense" */
+function familyFromUrl(url?: string): string | null {
+  const slug = url?.split("/openings/")[1];
+  if (!slug) return null;
+  if (slug.includes("London-System")) return "London System";
+  const name = `${normalise(slug)} `;
+  return LOOKUP.find(([key]) => name.startsWith(`${key} `))?.[1] ?? null;
+}
 
 /**
- * Opening family from a game's PGN headers, or null if it can't be identified.
- * Chess.com's ECOUrl is very specific (down to single moves), so variations are merged.
+ * Opening family for a game, or null if it can't be identified reliably.
+ * The URL name is tried first: many ECO codes cover several families, so the code
+ * is only a backup, and only when it points to a single family.
  */
 export function openingName(pgn?: string, ecoUrl?: string): string | null {
-  const url = pgn?.match(/\[ECOUrl "([^"]+)"\]/)?.[1] ?? ecoUrl;
-  const slug = url?.split("/openings/")[1];
-  if (slug) {
-    // Drop trailing moves such as "...3.Bc4" or "-2...Nc6"
-    const words = slug.split(/\.\.\.|-(?=\d)/)[0].split("-").filter(Boolean);
-    if (words.length && !/^(Undefined|Unknown)$/i.test(words[0])) {
-      if (slug.includes("London-System")) return "London System";
-      const end = words.findIndex((w) => FAMILY_END.has(w));
-      if (end === -1) return pretty(words.join(" "));
-      const keep = /^(Accepted|Declined)$/.test(words[end + 1] ?? "") ? end + 2 : end + 1;
-      return pretty(words.slice(0, keep).join(" "));
-    }
-  }
-  const eco = pgn?.match(/\[ECO "([A-E]\d\d)"\]/)?.[1];
-  return eco ? `ECO ${eco}` : null;
+  const fromUrl = familyFromUrl(pgn?.match(/\[ECOUrl "([^"]+)"\]/)?.[1] ?? ecoUrl);
+  if (fromUrl) return fromUrl;
+  const code = pgn?.match(/\[ECO "([A-E]\d\d)"\]/)?.[1];
+  return (code && ECO_FAMILY[code]) || null;
 }
 
 const sum = (list: Opening[]) => list.reduce((total, o) => total + o.games, 0);

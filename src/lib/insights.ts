@@ -133,9 +133,24 @@ export function gameSeconds(pgn: string, timeControl: string): { seconds: number
   return { seconds: Math.round(2 * (base + 40 * inc) * 0.6), estimated: true };
 }
 
+const SAN = /^(O-O(-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?)[+#]?$/;
+
+/** The moves actually played, in order, as plain SAN. */
 export function sanMoves(pgn: string): string[] {
-  const body = pgn.slice(pgn.lastIndexOf("]\n") + 1).replace(/\{[^}]*\}/g, " ");
-  return body.split(/\s+/).filter((t) => t && !/^(\d+\.+|1-0|0-1|1\/2-1\/2|\*)$/.test(t));
+  let text = pgn
+    .replace(/^\s*\[.*\]\s*$/gm, " ") // headers
+    .replace(/\{[^}]*\}|;[^\n]*/g, " "); // comments, including clocks
+  // Variations can be nested, so remove the innermost until none are left
+  for (let before = ""; before !== text; ) {
+    before = text;
+    text = text.replace(/\([^()]*\)/g, " ");
+  }
+  return text
+    .replace(/\$\d+/g, " ") // numeric annotation glyphs
+    .replace(/\d+\.+/g, " ") // move numbers, attached or not
+    .split(/\s+/)
+    .map((token) => token.replace(/[!?]+$/, "").replace(/^0-0-0/, "O-O-O").replace(/^0-0/, "O-O"))
+    .filter((token) => SAN.test(token));
 }
 
 /**
