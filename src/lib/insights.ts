@@ -8,6 +8,8 @@ export interface GameRecord {
   month: number; // 1..12
   hour: number; // 0..23
   outcome: Outcome;
+  result: string; // Chess.com's code for how it ended, from the loser's side or the draw
+  mode: string;
   isWhite: boolean;
   live: boolean; // false = daily chess
   timeControl: string; // raw, e.g. "180+2"
@@ -38,6 +40,7 @@ export interface Insights {
   style: Style | null;
   opponents: number;
   opponentSample: string[]; // for the countries lookup
+  roast: Roast;
 }
 
 export interface Style {
@@ -47,6 +50,77 @@ export interface Style {
   firstStrike: number; // % of games where you made the first capture or check
   tone: "Aggressive" | "Passive";
   initiative: "Proactive" | "Reactive";
+}
+
+export interface RatedGame {
+  opponent: string;
+  rating: number; // opponent's rating after that game
+  mode: string;
+  date: string;
+}
+
+/** Raw numbers kept for the roast-style personality slides. */
+export interface Roast {
+  bestScalp: RatedGame | null; // highest rated opponent you beat
+  worstLoss: RatedGame | null; // lowest rated opponent you lost to
+  resigned: number; // you resigned
+  checkmated: number; // you were checkmated
+  flagged: number; // you lost on time
+  abandoned: number; // you left the game
+  checkmatesGiven: number;
+  stalemates: number;
+  losingStreak: number;
+  fastestMate: number | null; // fewest moves before you were checkmated
+  neverCastled: number; // of `longGames`
+  longGames: number; // games of 15+ moves
+}
+
+type RoastGame = Pick<GameRecord, "outcome" | "result" | "opponent" | "oppRating" | "mode" | "date" | "isWhite" | "pgn">;
+
+/** `games` must be oldest first. */
+export function buildRoast(games: RoastGame[]): Roast {
+  const lostBy = (result: string) => games.filter((g) => g.outcome === "loss" && g.result === result).length;
+  const pick = (outcome: Outcome, better: (a: number, b: number) => boolean): RatedGame | null => {
+    let found: RoastGame | null = null;
+    for (const g of games) if (g.outcome === outcome && (!found || better(g.oppRating, found.oppRating))) found = g;
+    return found && { opponent: found.opponent, rating: found.oppRating, mode: found.mode, date: found.date };
+  };
+
+  let losingStreak = 0;
+  let run = 0;
+  let fastestMate: number | null = null;
+  let longGames = 0;
+  let neverCastled = 0;
+  for (const g of games) {
+    run = g.outcome === "loss" ? run + 1 : 0;
+    losingStreak = Math.max(losingStreak, run);
+
+    const moves = sanMoves(g.pgn);
+    const fullMoves = Math.ceil(moves.length / 2);
+    if (g.outcome === "loss" && g.result === "checkmated" && fullMoves > 0) {
+      fastestMate = Math.min(fastestMate ?? fullMoves, fullMoves);
+    }
+    if (fullMoves >= 15) {
+      longGames++;
+      const mine = moves.filter((_, i) => (i % 2 === 0) === g.isWhite);
+      if (!mine.some((m) => m.startsWith("O-O"))) neverCastled++;
+    }
+  }
+
+  return {
+    bestScalp: pick("win", (a, b) => a > b),
+    worstLoss: pick("loss", (a, b) => a < b),
+    resigned: lostBy("resigned"),
+    checkmated: lostBy("checkmated"),
+    flagged: lostBy("timeout"),
+    abandoned: lostBy("abandoned"),
+    checkmatesGiven: games.filter((g) => g.outcome === "win" && g.result === "checkmated").length,
+    stalemates: games.filter((g) => g.result === "stalemate").length,
+    losingStreak,
+    fastestMate,
+    neverCastled,
+    longGames,
+  };
 }
 
 /** Ratings in the archive are post-game, so small gaps are treated as equal. */
@@ -249,5 +323,6 @@ export function buildInsights(records: GameRecord[]): Insights {
     style: playingStyle(games),
     opponents: byOpponent.size,
     opponentSample: spread([...byOpponent.keys()], OPPONENT_SAMPLE),
+    roast: buildRoast(games),
   };
 }

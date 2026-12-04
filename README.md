@@ -64,6 +64,8 @@ Open http://localhost:3000, enter a Chess.com username. Tap right/left to move b
 | Playing style | Checks and non-recapture captures compared with opponents'; who struck first. No engine |
 | Around the world | Country on up to 100 opponent profiles, loaded in the background |
 
+Roast numbers (`insights.roast`) are calculated but not shown yet; print them with `node scripts/roast.mjs username`.
+
 Not built yet: the optional Stockfish chapter.
 
 ## Roadmap

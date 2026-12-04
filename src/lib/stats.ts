@@ -216,6 +216,9 @@ export function summarize(
       month: when.month,
       hour: when.hour,
       outcome,
+      // On a win, the loser's code says how it ended
+      result: outcome === "win" ? rival.result : side.result,
+      mode,
       isWhite,
       live: mode !== "daily",
       timeControl: g.time_control ?? "",
