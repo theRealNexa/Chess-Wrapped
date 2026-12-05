@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ChallengeButton from "@/components/ChallengeButton";
+import CompareCard from "@/components/CompareCard";
 import { ChessComError } from "@/lib/chesscom";
 import { compareRows } from "@/lib/compare";
 import { resolveTimeZone, type YearSummary } from "@/lib/stats";
@@ -55,7 +56,8 @@ export default async function ComparePage({
 
   const [a, b] = players;
   const rows = compareRows(a, b);
-  const score = [0, 1].map((side) => rows.filter((r) => r.lead === side).length);
+  const wins = (side: 0 | 1) => rows.filter((r) => r.lead === side).length;
+  const score: [number, number] = [wins(0), wins(1)];
   const verdict = score[0] === score[1] ? "Dead level." : `@${score[0] > score[1] ? a.username : b.username} takes it.`;
 
   return (
@@ -67,6 +69,7 @@ export default async function ComparePage({
         <div><b>@{b.username}</b><span>{score[1]}</span></div>
       </header>
       <p className="verdict">{verdict}</p>
+      <a href="#card" className="card-jump">Get the card ↓</a>
 
       <table>
         <thead className="sr">
@@ -83,6 +86,8 @@ export default async function ComparePage({
         </tbody>
       </table>
       <p className="hint">The score counts highlighted stats. Ratings are current ones, not period figures.</p>
+
+      <CompareCard names={[a.username, b.username]} score={score} rows={rows} />
 
       <div className="compare-actions">
         <p className="eyebrow">Send a challenge link as</p>
