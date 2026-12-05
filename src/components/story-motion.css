@@ -1,0 +1,57 @@
+/* Entry motion for slides with more than one thing on them. Delay (ms) comes from --d. */
+
+.pop {
+  animation: pop .6s cubic-bezier(.2, 1.25, .4, 1) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+.pop.from-left { animation-name: fromLeft; }
+.pop.from-right { animation-name: fromRight; }
+.pop.zoom { animation-name: zoom; }
+
+@keyframes pop { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes fromLeft { from { opacity: 0; transform: translateX(-64px); } to { opacity: 1; transform: none; } }
+@keyframes fromRight { from { opacity: 0; transform: translateX(64px); } to { opacity: 1; transform: none; } }
+@keyframes zoom { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
+
+/* Bars grow just after their row has landed */
+.row .fill { animation-delay: calc(var(--d, 0) * 1ms + 250ms); }
+
+/* Win streak next to loss streak */
+.versus { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1.25rem; }
+.versus > div { background: var(--card); border-radius: 16px; padding: 1rem .75rem; text-align: center; }
+.versus i { display: block; font: 500 .62rem var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: .6rem; }
+.versus b { display: block; font-size: clamp(2.6rem, 14vw, 3.6rem); letter-spacing: -.05em; line-height: 1; }
+.versus .w b { color: var(--accent-2); }
+.versus .l b { color: var(--danger); }
+.versus span { display: block; color: var(--muted); font-size: .8rem; margin-top: .4rem; }
+.versus small { display: block; color: var(--muted); font: 500 .62rem/1.5 var(--mono); margin-top: .6rem; }
+
+/* David and Goliath / moment of weakness */
+.duel { display: flex; flex-direction: column; gap: .9rem; }
+.moment { background: var(--card); border-radius: 18px; padding: 1rem 1.1rem; border-left: 4px solid var(--accent-2); }
+.moment.loss { border-left-color: var(--danger); }
+.moment .tag { margin: 0; font: 500 .66rem var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--accent); }
+.moment .blurb { margin: .3rem 0 .6rem; color: var(--muted); font-size: .82rem; }
+.moment .who { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.moment .who b { font-size: 1.3rem; overflow-wrap: anywhere; color: var(--accent-2); }
+.moment.loss .who b { color: var(--text); }
+.moment .rating { font-size: 2rem; font-weight: 700; letter-spacing: -.03em; }
+.moment .meta { margin: .5rem 0 0; color: var(--muted); font: 500 .66rem/1.6 var(--mono); }
+.moment .meta a { pointer-events: auto; color: var(--accent); text-decoration: none; }
+
+/* How games end: table of counts */
+.ends { margin-top: 1rem; display: flex; flex-direction: column; gap: .4rem; }
+.ends .endrow { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: .4rem; align-items: stretch; }
+.ends .endhead span { font: 500 .62rem var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); text-align: center; }
+.ends .endhead span:first-child { text-align: left; }
+.ends .cell { background: var(--card); border-radius: 12px; padding: .5rem .3rem; text-align: center; font-weight: 700; font-size: 1.15rem; line-height: 1.1; }
+.ends .cell small { display: block; margin-top: .15rem; color: var(--muted); font-weight: 500; font-size: .62rem; }
+.ends .cell.label { text-align: left; padding: .5rem .7rem; font-size: .85rem; font-weight: 600; display: flex; align-items: center; }
+.ends .cell.lead { color: var(--accent-2); }
+.ends .cell.lead.lost { color: var(--danger); }
+.endnote { margin: .75rem 0 0; font-size: .88rem; line-height: 1.4; }
+.endnote + .endnote { margin-top: .5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pop, .row .fill { animation: none; }
+}
