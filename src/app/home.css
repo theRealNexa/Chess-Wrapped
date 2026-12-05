@@ -1,0 +1,31 @@
+.home { max-width: 480px; margin: 0 auto; padding: 1.25rem 1.25rem 2rem; display: flex; flex-direction: column; gap: 2.75rem; }
+.home-bar { display: flex; justify-content: space-between; font: 500 .68rem var(--mono), var(--pieces); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.home-brand { color: var(--text); }
+
+.home-hero { text-align: center; margin-top: -1rem; }
+.home-hero .scene { --card: #1a221b; --bar: #4f7d31; --sq: min(9vw, 38px); margin-bottom: 1.25rem; box-shadow: 0 18px 40px #0007; }
+.home-hero .hero { text-wrap: balance; }
+.home-hero .form { margin-top: 1.25rem; }
+.home-hero .hint { margin-top: .75rem; }
+
+.chapters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.chapter { border-radius: 16px; padding: .9rem; background: var(--tile); color: var(--ink); }
+.chapter h3 { margin: .6rem 0 .25rem; font-size: .95rem; }
+.chapter p { margin: 0; font-size: .8rem; line-height: 1.35; opacity: .8; }
+.chapter-piece { font: 1.6rem/1 var(--pieces); color: var(--spot); }
+.chapter.walnut { --tile: #2a211b; --ink: #f6efe3; --spot: #e8b04b; }
+.chapter.felt { --tile: #1b3a2a; --ink: #f1f6ec; --spot: #a8d672; }
+.chapter.ivory { --tile: #f3ecdd; --ink: #1c1712; --spot: #9a4a24; }
+.chapter.plum { --tile: #35284b; --ink: #f3eefc; --spot: #c7a6ff; }
+.chapter.ink { --tile: #1a2530; --ink: #edf3f8; --spot: #6fc3df; }
+
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: flex; flex-direction: column; gap: .9rem; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr; align-items: center; column-gap: .75rem; }
+.steps li::before { content: counter(step); grid-row: span 2; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 8px; background: var(--card); color: var(--accent-2); font: 500 .8rem var(--mono); }
+.steps b { font-size: .92rem; }
+.steps span { color: var(--muted); font-size: .8rem; }
+
+.home-foot { border-top: 1px solid #ffffff14; padding-top: 1rem; text-align: center; color: var(--muted); font: 500 .65rem/1.6 var(--mono); }
+
+/* The page scrolls, so the background glow must not repeat */
+body:has(.home) { height: auto; min-height: 100%; background-color: var(--bg); background-repeat: no-repeat; }
