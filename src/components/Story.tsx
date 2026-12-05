@@ -149,7 +149,7 @@ export default function Story({ data, startAtCard = false }: { data: YearSummary
           </section>
         </>
       ) : (
-        <ShareCard data={data} onReplay={() => setI(0)} shared={startAtCard} />
+        <ShareCard data={data} countries={countries} onReplay={() => setI(0)} shared={startAtCard} />
       )}
     </main>
   );

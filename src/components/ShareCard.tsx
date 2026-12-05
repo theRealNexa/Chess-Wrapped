@@ -5,9 +5,12 @@ import Link from "next/link";
 import ChallengeButton from "./ChallengeButton";
 import { useCardShare } from "./useCardShare";
 import { CARD_H, CARD_STYLES, CARD_THEMES, CARD_W, drawCard, loadCardFonts, type CardStyle } from "@/lib/cards";
+import type { CountriesState } from "@/lib/countries-shared";
 import type { YearSummary } from "@/lib/stats";
 
-export default function ShareCard({ data, onReplay, shared }: { data: YearSummary; onReplay: () => void; shared?: boolean }) {
+type Props = { data: YearSummary; countries: CountriesState; onReplay: () => void; shared?: boolean };
+
+export default function ShareCard({ data, countries, onReplay, shared }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [style, setStyle] = useState<CardStyle>("Board");
   const [theme, setTheme] = useState(0);
@@ -23,7 +26,7 @@ export default function ShareCard({ data, onReplay, shared }: { data: YearSummar
         const el = canvas.current;
         const ctx = el?.getContext("2d");
         if (stale || !el || !ctx) return;
-        drawCard(ctx, data, style, CARD_THEMES[theme]);
+        drawCard(ctx, data, style, CARD_THEMES[theme], countries);
         el.toBlob((blob) => {
           if (blob && !stale) setFile(new File([blob], `chesswrapped-${data.username}-2026.png`, { type: "image/png" }));
         }, "image/png");
@@ -31,7 +34,7 @@ export default function ShareCard({ data, onReplay, shared }: { data: YearSummar
     return () => {
       stale = true;
     };
-  }, [data, style, theme]);
+  }, [data, style, theme, countries]);
 
   // Opens straight on this card, in the same time zone so the numbers match
   const path = `/wrapped/${data.username.toLowerCase()}?card=1&tz=${encodeURIComponent(data.habits.timeZone)}`;

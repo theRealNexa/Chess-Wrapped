@@ -1,13 +1,9 @@
 // Server only: counts the countries on a sample of opponents' public profiles.
 import { unstable_cache } from "next/cache";
 import { getProfile, REVALIDATE_SECONDS } from "./chesscom";
+import type { Countries } from "./countries-shared";
 
-export interface Countries {
-  top: { name: string; players: number }[];
-  total: number; // distinct countries
-  located: number; // profiles with a country
-  checked: number; // profiles read
-}
+export type { Countries };
 
 const TIME_BUDGET_MS = 25_000;
 // Chess.com codes that are not ISO countries

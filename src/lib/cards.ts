@@ -1,5 +1,6 @@
 // Share cards drawn on a canvas, so the preview is exactly the image that gets saved.
-import { fmt as n, fmtDuration, MODE_LABEL, MONTHS } from "./format";
+import { MIN_LOCATED, type CountriesState } from "./countries-shared";
+import { fmt as n, fmtDate, fmtDuration, fmtHour, MODE_LABEL, MONTHS } from "./format";
 import type { YearSummary } from "./stats";
 
 export const CARD_STYLES = ["Board", "Headline", "Scoresheet"] as const;
@@ -42,7 +43,13 @@ function facts(d: YearSummary) {
   };
 }
 
-export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: CardStyle, theme: CardTheme) {
+/** The country most opponents were located in, once enough profiles list one. */
+function topCountry(c: CountriesState) {
+  if (c === "loading") return "Loading…";
+  return c !== "error" && c.located >= MIN_LOCATED ? c.top[0].name : "—";
+}
+
+export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: CardStyle, theme: CardTheme, countries: CountriesState) {
   const f = facts(d);
   const { total, habits: h } = d;
 
@@ -113,10 +120,15 @@ export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: C
     text(best ? String(best.oppRating) : n(total.games), 70, 690, 360, { color: theme.accent, max: 920 });
     text(best ? `@${best.opponent}` : "games of chess.", 80, 810, 90);
     if (best) text(`${MODE_LABEL[best.mode as keyof typeof MODE_LABEL]} · I was ${best.myRating}`, 80, 900, 44, { font: MONO, weight: 500 });
-    tile(80, 990, 448, 240, "Winning streak", f.winStreak, 80);
-    tile(552, 990, 448, 240, "Win rate", `${total.winRate}%`, 80);
-    tile(80, 1254, 920, 240, "Games played", n(total.games), 80);
-    text("♜♞♝♛♚♝♞♜", CARD_W / 2, 1690, 118, { font: PIECES, weight: 400, align: "center", max: 920, color: theme.accent });
+    const day = h.busiestDay;
+    const hour = d.insights.peakHour;
+    tile(80, 960, 448, 200, "Winning streak", f.winStreak);
+    tile(552, 960, 448, 200, "Win rate", `${total.winRate}%`);
+    tile(80, 1180, 448, 200, "Games played", n(total.games));
+    tile(552, 1180, 448, 200, day ? `Busiest day · ${n(day.games)} games` : "Busiest day", day ? fmtDate(day.date) : "—");
+    tile(80, 1400, 448, 200, "Most active hour", hour ? `${fmtHour(hour.hour)}–${fmtHour((hour.hour + 1) % 24)}` : "—");
+    tile(552, 1400, 448, 200, "Opponents mostly in", topCountry(countries), 64);
+    tile(80, 1620, 920, 170, "Best friend", f.friend, 60);
   } else {
     // The full record, line by line
     const rows: [string, string][] = [
