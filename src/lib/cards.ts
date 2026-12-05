@@ -94,7 +94,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: C
     tile(80, 250, 920, 320, "Games played", n(total.games), 190, true);
     tile(80, 594, 448, 230, "Win rate", `${total.winRate}%`, 96);
     tile(552, 594, 448, 230, "Playtime", f.playtime, 96);
-    tile(80, 848, 448, 220, "Daily streak", f.dailyStreak);
+    tile(80, 848, 448, 220, "Game streak", f.dailyStreak);
     tile(552, 848, 448, 220, "Winning streak", f.winStreak);
     tile(80, 1092, 920, 210, "Favourite opening", f.opening);
     tile(80, 1326, 920, 200, "Opening type", f.label, 56);
@@ -105,7 +105,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: C
     text(n(total.games), 70, 690, 360, { color: theme.accent, max: 920 });
     text("games of chess.", 80, 810, 90);
     text(`${n(total.wins)}W · ${n(total.draws)}D · ${n(total.losses)}L`, 80, 900, 44, { font: MONO, weight: 500 });
-    tile(80, 990, 448, 240, "Daily streak", f.dailyStreak, 80);
+    tile(80, 990, 448, 240, "Game streak", f.dailyStreak, 80);
     tile(552, 990, 448, 240, "Winning streak", f.winStreak, 80);
     tile(80, 1254, 920, 240, "Favourite opening", f.opening, 80);
     text("♜♞♝♛♚♝♞♜", CARD_W / 2, 1690, 118, { font: PIECES, weight: 400, align: "center", max: 920, color: theme.accent });
@@ -114,7 +114,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: C
       ["Games", n(total.games)],
       ["Win rate", `${total.winRate}%`],
       ["Playtime", f.playtime],
-      ["Daily streak", f.dailyStreak],
+      ["Game streak", f.dailyStreak],
       ["Winning streak", f.winStreak],
       ["Best month", f.month],
       ["Main mode", f.mode],

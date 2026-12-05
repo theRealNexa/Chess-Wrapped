@@ -28,7 +28,7 @@ export function compareRows(a: YearSummary, b: YearSummary): CompareRow[] {
     // "≈" matches how the story and share card show playing time
     scored("Time played", ...both((d) => d.insights.playtime.seconds), (n) => `≈${fmtDuration(n)}`),
     scored("Active days", ...both((d) => d.habits.activeDays)),
-    scored("Daily streak", ...both((d) => d.insights.dailyStreak?.days ?? 0)),
+    scored("Game streak", ...both((d) => d.insights.dailyStreak?.days ?? 0)),
     scored("Win streak", ...both((d) => d.insights.winStreak?.games ?? 0)),
     scored("Giant-killer gap", ...both(upset), (n) => `+${fmt(n)}`),
     scored("Openings tried", ...both((d) => d.repertoire?.distinct ?? 0)),

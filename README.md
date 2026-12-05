@@ -59,7 +59,7 @@ Open http://localhost:3000, enter a Chess.com username. Tap right/left to move b
 4. First game of the year
 5. Peak activity (busiest month + monthly bars)
 6. Busiest day
-7. Longest streak kept
+7. Longest game streak
 8. Winning streak and losing streak, side by side
 9. David and Goliath moment + moment of weakness
 10. Competitive edge
@@ -82,7 +82,7 @@ Slides with more than one thing on them animate their entries (staggered pop-ins
 | Total playtime | PGN start to end time; time control if missing. Live games only. Shown in minutes |
 | First game | Earliest game in the period by end time |
 | Busiest day | Day with the most games, shown separately from the busiest month, so the two can differ |
-| Longest streak kept | Consecutive calendar days with a game |
+| Longest game streak | Consecutive calendar days with a game. Not the Chess.com streak, which also counts other activity |
 | Winning / losing streak | Consecutive wins; consecutive losses. A draw ends either run |
 | David and Goliath | Highest-rated opponent you beat (rating recorded in that game; earliest game wins a tie) |
 | Moment of weakness | Lowest-rated opponent who beat you (same rules) |
