@@ -22,11 +22,12 @@ export default async function WrappedPage({
   searchParams,
 }: {
   params: Promise<{ username: string }>;
-  searchParams: Promise<{ tz?: string }>;
+  searchParams: Promise<{ tz?: string; card?: string }>;
 }) {
   const { username } = await params;
-  const { tz } = await searchParams;
+  const { tz, card } = await searchParams;
   const timeZone = resolveTimeZone(tz);
+  const atCard = card === "1";
 
   if (!VALID.test(username)) {
     return <Message title="Invalid username" body="Chess.com usernames are 3–25 letters, numbers, - or _." />;
@@ -34,13 +35,13 @@ export default async function WrappedPage({
 
   // Not awaited here: the gate shows the loader while this streams in.
   return (
-    <WrappedGate key={`${username}:${timeZone}`}>
-      <Results username={username} timeZone={timeZone} />
+    <WrappedGate key={`${username}:${timeZone}:${atCard}`} quick={atCard}>
+      <Results username={username} timeZone={timeZone} atCard={atCard} />
     </WrappedGate>
   );
 }
 
-async function Results({ username, timeZone }: { username: string; timeZone: string }) {
+async function Results({ username, timeZone, atCard }: { username: string; timeZone: string; atCard: boolean }) {
   try {
     const data = await getYearSummary(username, timeZone);
     if (!data) {
@@ -51,7 +52,7 @@ async function Results({ username, timeZone }: { username: string; timeZone: str
       return <Message title="No games found" body={`No standard chess games for ${username} between January and November 2026.`} />;
     }
 
-    return <Story data={data} />;
+    return <Story data={data} startAtCard={atCard} />;
   } catch (e) {
     const limited = e instanceof ChessComError && e.status === 429;
     return (

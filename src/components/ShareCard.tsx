@@ -3,10 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ChallengeButton from "./ChallengeButton";
+import { useCardShare } from "./useCardShare";
 import { CARD_H, CARD_STYLES, CARD_THEMES, CARD_W, drawCard, loadCardFonts, type CardStyle } from "@/lib/cards";
+import type { CountriesState } from "@/lib/countries-shared";
 import type { YearSummary } from "@/lib/stats";
 
-export default function ShareCard({ data, onReplay }: { data: YearSummary; onReplay: () => void }) {
+type Props = { data: YearSummary; countries: CountriesState; onReplay: () => void; shared?: boolean };
+
+export default function ShareCard({ data, countries, onReplay, shared }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [style, setStyle] = useState<CardStyle>("Board");
   const [theme, setTheme] = useState(0);
@@ -22,7 +26,7 @@ export default function ShareCard({ data, onReplay }: { data: YearSummary; onRep
         const el = canvas.current;
         const ctx = el?.getContext("2d");
         if (stale || !el || !ctx) return;
-        drawCard(ctx, data, style, CARD_THEMES[theme]);
+        drawCard(ctx, data, style, CARD_THEMES[theme], countries);
         el.toBlob((blob) => {
           if (blob && !stale) setFile(new File([blob], `chesswrapped-${data.username}-2026.png`, { type: "image/png" }));
         }, "image/png");
@@ -30,27 +34,11 @@ export default function ShareCard({ data, onReplay }: { data: YearSummary; onRep
     return () => {
       stale = true;
     };
-  }, [data, style, theme]);
+  }, [data, style, theme, countries]);
 
-  function save() {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = file.name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  async function share() {
-    if (!file) return;
-    if (!navigator.canShare?.({ files: [file] })) return save();
-    try {
-      await navigator.share({ files: [file], title: "My chess year" });
-    } catch (e) {
-      if ((e as Error).name !== "AbortError") save();
-    }
-  }
+  // Opens straight on this card, in the same time zone so the numbers match
+  const path = `/wrapped/${data.username.toLowerCase()}?card=1&tz=${encodeURIComponent(data.habits.timeZone)}`;
+  const { share, save, note } = useCardShare(file, "My chess year", path);
 
   return (
     <div className="share">
@@ -79,10 +67,11 @@ export default function ShareCard({ data, onReplay }: { data: YearSummary; onRep
         <button type="button" className="cta" onClick={share} disabled={!file}>Share</button>
         <button type="button" className="cta ghost" onClick={save} disabled={!file}>Save image</button>
       </div>
+      {note && <p className="share-note" role="status">{note}</p>}
       <ChallengeButton username={data.username} label="⚔ Challenge a friend" className="challenge" />
       <div className="links">
-        <button type="button" onClick={onReplay}>↺ Replay</button>
-        <Link href="/">Another player →</Link>
+        <button type="button" onClick={onReplay}>{shared ? "▶ Watch the story" : "↺ Replay"}</button>
+        <Link href="/">{shared ? "Get your own →" : "Another player →"}</Link>
       </div>
     </div>
   );

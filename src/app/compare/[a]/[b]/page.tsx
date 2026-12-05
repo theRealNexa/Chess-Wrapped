@@ -87,7 +87,12 @@ export default async function ComparePage({
       </table>
       <p className="hint">The score counts highlighted stats. Ratings are current ones, not period figures.</p>
 
-      <CompareCard names={[a.username, b.username]} score={score} rows={rows} />
+      <CompareCard
+        names={[a.username, b.username]}
+        score={score}
+        rows={rows}
+        path={`/compare/${names[0]}/${names[1]}?tz=${encodeURIComponent(timeZone)}`}
+      />
 
       <div className="compare-actions">
         <p className="eyebrow">Send a challenge link as</p>

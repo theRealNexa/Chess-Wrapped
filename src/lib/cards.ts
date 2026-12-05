@@ -1,5 +1,6 @@
 // Share cards drawn on a canvas, so the preview is exactly the image that gets saved.
-import { fmt as n, fmtDuration, MODE_LABEL, MONTHS } from "./format";
+import { MIN_LOCATED, type CountriesState } from "./countries-shared";
+import { fmt as n, fmtDate, fmtDuration, fmtHour, MODE_LABEL, MONTHS } from "./format";
 import type { YearSummary } from "./stats";
 
 export const CARD_STYLES = ["Board", "Headline", "Scoresheet"] as const;
@@ -37,11 +38,18 @@ function facts(d: YearSummary) {
     playtime: x.playtime.games ? `≈${fmtDuration(x.playtime.seconds)}` : "—",
     opening: x.favouriteOpening?.name ?? "—",
     label: d.repertoire?.classification ?? "—",
+    bestWin: x.bestWin,
     friend: x.bestFriend ? `@${x.bestFriend.name}` : "—",
   };
 }
 
-export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: CardStyle, theme: CardTheme) {
+/** The country most opponents were located in, once enough profiles list one. */
+function topCountry(c: CountriesState) {
+  if (c === "loading") return "Loading…";
+  return c !== "error" && c.located >= MIN_LOCATED ? c.top[0].name : "—";
+}
+
+export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: CardStyle, theme: CardTheme, countries: CountriesState) {
   const f = facts(d);
   const { total, habits: h } = d;
 
@@ -90,49 +98,64 @@ export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: C
   text("ChessWrapped", 80, 1850, 44);
   label("Chess.com public data", 640, 1848);
 
+  const wdl = `${n(total.wins)}W · ${n(total.draws)}D · ${n(total.losses)}L`;
+  const best = f.bestWin;
+
+  // Each design features what its name promises
   if (style === "Board") {
+    // The dashboard: how much you played, and how
     tile(80, 250, 920, 320, "Games played", n(total.games), 190, true);
     tile(80, 594, 448, 230, "Win rate", `${total.winRate}%`, 96);
     tile(552, 594, 448, 230, "Playtime", f.playtime, 96);
-    tile(80, 848, 448, 220, "Game streak", f.dailyStreak);
-    tile(552, 848, 448, 220, "Winning streak", f.winStreak);
-    tile(80, 1092, 920, 210, "Favourite opening", f.opening);
-    tile(80, 1326, 920, 200, "Opening type", f.label, 56);
+    tile(80, 848, 448, 220, "Active days", n(h.activeDays));
+    tile(552, 848, 448, 220, "Game streak", f.dailyStreak);
+    tile(80, 1092, 448, 200, "Main mode", f.mode, 56);
+    tile(552, 1092, 448, 200, "Opening type", f.label, 56);
+    tile(80, 1316, 920, 210, "Favourite opening", f.opening);
     label("Games by month", 80, 1590);
     months(1610, 130);
   } else if (style === "Headline") {
-    text("This year I played", 80, 360, 70);
-    text(n(total.games), 70, 690, 360, { color: theme.accent, max: 920 });
-    text("games of chess.", 80, 810, 90);
-    text(`${n(total.wins)}W · ${n(total.draws)}D · ${n(total.losses)}L`, 80, 900, 44, { font: MONO, weight: 500 });
-    tile(80, 990, 448, 240, "Game streak", f.dailyStreak, 80);
-    tile(552, 990, 448, 240, "Winning streak", f.winStreak, 80);
-    tile(80, 1254, 920, 240, "Favourite opening", f.opening, 80);
-    text("♜♞♝♛♚♝♞♜", CARD_W / 2, 1690, 118, { font: PIECES, weight: 400, align: "center", max: 920, color: theme.accent });
+    // The news: your biggest win first. Without a win, the games played lead instead.
+    text(best ? "I beat a player rated" : "This year I played", 80, 360, 70);
+    text(best ? String(best.oppRating) : n(total.games), 70, 690, 360, { color: theme.accent, max: 920 });
+    text(best ? `@${best.opponent}` : "games of chess.", 80, 810, 90);
+    if (best) text(`${MODE_LABEL[best.mode as keyof typeof MODE_LABEL]} · I was ${best.myRating}`, 80, 900, 44, { font: MONO, weight: 500 });
+    const day = h.busiestDay;
+    const hour = d.insights.peakHour;
+    tile(80, 960, 448, 200, "Winning streak", f.winStreak);
+    tile(552, 960, 448, 200, "Win rate", `${total.winRate}%`);
+    tile(80, 1180, 448, 200, "Games played", n(total.games));
+    tile(552, 1180, 448, 200, day ? `Busiest day · ${n(day.games)} games` : "Busiest day", day ? fmtDate(day.date) : "—");
+    tile(80, 1400, 448, 200, "Most active hour", hour ? `${fmtHour(hour.hour)}–${fmtHour((hour.hour + 1) % 24)}` : "—");
+    tile(552, 1400, 448, 200, "Opponents mostly in", topCountry(countries), 64);
+    tile(80, 1620, 920, 170, "Best friend", f.friend, 60);
   } else {
+    // The full record, line by line
     const rows: [string, string][] = [
       ["Games", n(total.games)],
+      ["Result", wdl],
       ["Win rate", `${total.winRate}%`],
-      ["Playtime", f.playtime],
-      ["Game streak", f.dailyStreak],
+      ["Best win", best ? `@${best.opponent} (${best.oppRating})` : "—"],
       ["Winning streak", f.winStreak],
-      ["Best month", f.month],
+      ["Game streak", f.dailyStreak],
+      ["Active days", n(h.activeDays)],
+      ["Playtime", f.playtime],
       ["Main mode", f.mode],
+      ["Best month", f.month],
       ["Favourite opening", f.opening],
       ["Opening type", f.label],
       ["Best friend", f.friend],
-      ["Active days", n(h.activeDays)],
     ];
     label("Scoresheet", 80, 300, theme.accent);
     rows.forEach(([name, value], i) => {
-      const y = 360 + i * 115;
+      const y = 350 + i * 108;
       if (i % 2 === 0) {
         ctx.fillStyle = theme.tile;
-        ctx.fillRect(80, y, 920, 115);
+        ctx.fillRect(80, y, 920, 108);
       }
-      text(`${i + 1}.`, 110, y + 72, 32, { font: MONO, weight: 500, color: theme.accent });
-      text(name, 200, y + 74, 40, { weight: 500, max: 380 });
-      text(value, 970, y + 76, 52, { align: "right", max: 380 });
+      text(`${i + 1}.`, 110, y + 68, 32, { font: MONO, weight: 500, color: theme.accent });
+      text(name, 200, y + 70, 40, { weight: 500, max: 330 });
+      text(value, 970, y + 72, 50, { align: "right", max: 420 });
     });
   }
 }

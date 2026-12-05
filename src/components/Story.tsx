@@ -29,12 +29,13 @@ function useCountries(username: string, timeZone: string) {
   return countries;
 }
 
-export default function Story({ data }: { data: YearSummary }) {
+/** `startAtCard`: opened from a shared card link, so skip straight to the card. */
+export default function Story({ data, startAtCard = false }: { data: YearSummary; startAtCard?: boolean }) {
   const countries = useCountries(data.username, data.habits.timeZone);
   const slides = useMemo(() => buildSlides(data, countries), [data, countries]);
   const last = slides.length; // the share card comes after the result slides
 
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(startAtCard ? last : 0);
   const [progress, setProgress] = useState(0); // 0..1 for the current slide
   const [paused, setPaused] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -148,7 +149,7 @@ export default function Story({ data }: { data: YearSummary }) {
           </section>
         </>
       ) : (
-        <ShareCard data={data} onReplay={() => setI(0)} />
+        <ShareCard data={data} countries={countries} onReplay={() => setI(0)} shared={startAtCard} />
       )}
     </main>
   );

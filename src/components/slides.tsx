@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { SceneName } from "./ChessScene";
 import { CountUp, delay } from "./Motion";
-import type { Countries } from "@/lib/countries";
+import { MIN_LOCATED, type Countries, type CountriesState } from "@/lib/countries-shared";
 import { fmt, fmtDate, fmtGameLine, fmtHour, fmtWeekday, monthIndex, MODE_LABEL, MONTHS, toMinutes } from "@/lib/format";
 import { RATING_GAP, type EndingCounts, type Endings, type GameRef, type Record3 } from "@/lib/insights";
 import type { YearSummary } from "@/lib/stats";
@@ -13,14 +13,12 @@ export interface Slide {
   content: ReactNode;
 }
 
-export type CountriesState = Countries | "loading" | "error";
+export type { CountriesState };
 
 const BAR_MAX_PX = 96;
 const TOP_OPENINGS = 4;
 /** Fewest games with each colour before White and Black are compared. */
 const MIN_PER_COLOUR = 10;
-/** Fewest opponents with a located profile before the countries slide talks about shares. */
-const MIN_LOCATED = 10;
 
 function Bars({
   rows,

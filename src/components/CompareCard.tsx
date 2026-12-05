@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { CARD_H, CARD_THEMES, CARD_W, loadCardFonts } from "@/lib/cards";
 import { drawCompareCard } from "@/lib/compare-card";
+import { useCardShare } from "./useCardShare";
 import type { CompareRow } from "@/lib/compare";
 
-export default function CompareCard({ names, score, rows }: { names: [string, string]; score: [number, number]; rows: CompareRow[] }) {
+export default function CompareCard({ names, score, rows, path }: { names: [string, string]; score: [number, number]; rows: CompareRow[]; path: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [theme, setTheme] = useState(0);
   const [file, setFile] = useState<File | null>(null);
@@ -30,25 +31,7 @@ export default function CompareCard({ names, score, rows }: { names: [string, st
     };
   }, [names, score, rows, theme]);
 
-  function save() {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = file.name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  async function share() {
-    if (!file) return;
-    if (!navigator.canShare?.({ files: [file] })) return save();
-    try {
-      await navigator.share({ files: [file], title: `@${names[0]} vs @${names[1]}` });
-    } catch (e) {
-      if ((e as Error).name !== "AbortError") save();
-    }
-  }
+  const { share, save, note } = useCardShare(file, `@${names[0]} vs @${names[1]}`, path);
 
   return (
     <section id="card" className="compare-card" aria-label="Comparison card">
@@ -70,6 +53,7 @@ export default function CompareCard({ names, score, rows }: { names: [string, st
         <button type="button" className="cta" onClick={share} disabled={!file}>Share card</button>
         <button type="button" className="cta ghost" onClick={save} disabled={!file}>Save image</button>
       </div>
+      {note && <p className="share-note" role="status">{note}</p>}
     </section>
   );
 }
