@@ -310,10 +310,10 @@ export function buildSlides(d: YearSummary, countries: CountriesState): Slide[] 
     </>);
   }
 
-  // 7. Longest streak kept
+  // 7. Longest game streak
   if (x.dailyStreak) {
     add("queen", "felt", "How long did you keep showing up?", <>
-      <p className="eyebrow">Longest streak kept</p>
+      <p className="eyebrow">Longest game streak</p>
       <h2 className="big"><CountUp value={x.dailyStreak.days} /></h2>
       <p className="sub">{x.dailyStreak.days === 1 ? "day" : "days in a row"} with at least one game</p>
       <p className="hint pop" style={delay(900)}>
