@@ -508,24 +508,6 @@ export function buildSlides(d: YearSummary, countries: CountriesState): Slide[] 
     </>);
   }
 
-  const s = x.style;
-  if (s) {
-    // Don't present a near coin-flip as a strong tendency
-    const close = [
-      Math.abs(s.forcing - s.opponentForcing) < 1 && "aggression",
-      Math.abs(s.firstStrike - 50) < 3 && "initiative",
-    ].filter(Boolean);
-    add("mate", "ivory", "How do you like to fight?", <>
-      <p className="eyebrow">Playing style</p>
-      <h2 className="name">{s.tone} &amp; {s.initiative.toLowerCase()}</h2>
-      <Stats items={[[`${s.forcing}%`, `Your forcing moves (theirs ${s.opponentForcing}%)`], [`${s.firstStrike}%`, "Games you struck first"]]} />
-      <p className="hint">
-        {close.length > 0 && `Close call on ${close.join(" and ")}. `}
-        A rough read from {fmt(s.games)} games, without an engine. Forcing = checks and captures, not counting recaptures.
-      </p>
-    </>);
-  }
-
   const friend = x.bestFriend;
   add("royal", "plum", "One name kept coming back…", <>
     <p className="eyebrow">Best friend</p>

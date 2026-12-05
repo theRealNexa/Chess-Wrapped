@@ -37,7 +37,6 @@ function facts(d: YearSummary) {
     playtime: x.playtime.games ? `≈${fmtDuration(x.playtime.seconds)}` : "—",
     opening: x.favouriteOpening?.name ?? "—",
     label: d.repertoire?.classification ?? "—",
-    style: x.style ? `${x.style.tone}, ${x.style.initiative.toLowerCase()}` : "—",
     friend: x.bestFriend ? `@${x.bestFriend.name}` : "—",
   };
 }
@@ -98,8 +97,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: C
     tile(80, 848, 448, 220, "Daily streak", f.dailyStreak);
     tile(552, 848, 448, 220, "Winning streak", f.winStreak);
     tile(80, 1092, 920, 210, "Favourite opening", f.opening);
-    tile(80, 1326, 448, 200, "Opening type", f.label, 56);
-    tile(552, 1326, 448, 200, "Style", f.style, 56);
+    tile(80, 1326, 920, 200, "Opening type", f.label, 56);
     label("Games by month", 80, 1590);
     months(1610, 130);
   } else if (style === "Headline") {
@@ -122,7 +120,6 @@ export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: C
       ["Main mode", f.mode],
       ["Favourite opening", f.opening],
       ["Opening type", f.label],
-      ["Style", f.style],
       ["Best friend", f.friend],
       ["Active days", n(h.activeDays)],
     ];

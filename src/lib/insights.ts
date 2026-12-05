@@ -77,18 +77,8 @@ export interface Insights {
   favouriteOpening: ({ name: string } & Record3) | null;
   evolution: { label: string; opening: string; share: number }[];
   edge: { higher: Record3; similar: Record3; lower: Record3 };
-  style: Style | null;
   opponents: number;
   opponentSample: string[]; // for the countries lookup
-}
-
-export interface Style {
-  games: number;
-  forcing: number; // % of your moves that are checks or fresh captures
-  opponentForcing: number;
-  firstStrike: number; // % of games where you made the first capture or check
-  tone: "Aggressive" | "Passive";
-  initiative: "Proactive" | "Reactive";
 }
 
 /** Ratings in the archive are post-game, so small gaps are treated as equal. */
@@ -214,60 +204,6 @@ export function gameSeconds(pgn: string, timeControl: string): { seconds: number
   return { seconds: Math.round(2 * (base + 40 * inc) * 0.6), estimated: true };
 }
 
-export function sanMoves(pgn: string): string[] {
-  const body = pgn.slice(pgn.lastIndexOf("]\n") + 1).replace(/\{[^}]*\}/g, " ");
-  return body.split(/\s+/).filter((t) => t && !/^(\d+\.+|1-0|0-1|1\/2-1\/2|\*)$/.test(t));
-}
-
-/**
- * Move-based tendencies, compared with the same player's opponents (no engine, no fixed cut-offs).
- * Recaptures are not counted as forcing: they answer the opponent.
- */
-export function playingStyle(games: Pick<GameRecord, "pgn" | "isWhite">[]): Style | null {
-  const moves = [0, 0]; // [you, opponent]
-  const forcing = [0, 0];
-  let counted = 0;
-  let contested = 0;
-  let struckFirst = 0;
-
-  for (const g of games) {
-    const list = sanMoves(g.pgn);
-    if (list.length < 10) continue; // too short to say anything
-    counted++;
-    let lastCapture = "";
-    let first: number | null = null;
-    list.forEach((san, i) => {
-      const who = (i % 2 === 0) === g.isWhite ? 0 : 1;
-      const capture = san.includes("x");
-      const square = san.match(/[a-h][1-8](?!.*[a-h][1-8])/)?.[0] ?? "";
-      const isForcing = /[+#]/.test(san) || (capture && square !== lastCapture);
-      moves[who]++;
-      if (isForcing) {
-        forcing[who]++;
-        first ??= who;
-      }
-      lastCapture = capture ? square : "";
-    });
-    if (first !== null) {
-      contested++;
-      if (first === 0) struckFirst++;
-    }
-  }
-  if (!counted) return null;
-
-  const mine = pct(forcing[0], moves[0]);
-  const theirs = pct(forcing[1], moves[1]);
-  const firstStrike = pct(struckFirst, contested);
-  return {
-    games: counted,
-    forcing: mine,
-    opponentForcing: theirs,
-    firstStrike,
-    tone: mine > theirs ? "Aggressive" : "Passive",
-    initiative: firstStrike > 50 ? "Proactive" : "Reactive",
-  };
-}
-
 /** Up to `size` items spread evenly across the list, so the sample isn't just one period. */
 export function spread<T>(items: T[], size: number): T[] {
   if (items.length <= size) return items;
@@ -328,7 +264,6 @@ export function buildInsights(records: GameRecord[]): Insights {
       similar: tally(games.filter((g) => Math.abs(gap(g)) <= RATING_GAP)),
       lower: tally(games.filter((g) => gap(g) < -RATING_GAP)),
     },
-    style: playingStyle(games),
     opponents: byOpponent.size,
     opponentSample: spread([...byOpponent.keys()], OPPONENT_SAMPLE),
   };

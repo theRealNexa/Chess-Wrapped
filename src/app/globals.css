@@ -105,6 +105,8 @@ body {
 .piece.dark { color: #0d0b09; text-shadow: 0 0 3px #fff9; }
 
 /* Share card */
+.share .challenge { padding: .45rem 1rem; border-radius: 999px; border: 1px dashed var(--accent); background: none; color: var(--accent); font-weight: 700; font-size: .8rem; cursor: pointer; }
+.share .challenge-link { font: 500 .62rem var(--mono); overflow-wrap: anywhere; user-select: all; }
 .share { position: absolute; inset: 0; z-index: 2; padding: 3.5rem 1rem 1rem; display: flex; flex-direction: column; align-items: center; gap: .55rem; animation: rise .4s ease both; }
 .share canvas { flex: 1; min-height: 0; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 14px; border: 1px solid #ffffff2a; }
 .picker, .actions, .links { display: flex; gap: .5rem; align-items: center; justify-content: center; }

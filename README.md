@@ -69,10 +69,9 @@ Open http://localhost:3000, enter a Chess.com username. Tap right/left to move b
 14. Favourite opening
 15. Opening diversity
 16. Repertoire evolution
-17. Playing style
-18. Best friend
-19. Chess around the world
-20. Share card
+17. Best friend
+18. Chess around the world
+19. Share card
 
 Slides with more than one thing on them animate their entries (staggered pop-ins, slides from the sides, count-up numbers). Styles are in `story-motion.css`, and motion is switched off for visitors who prefer reduced motion.
 
@@ -93,12 +92,17 @@ Slides with more than one thing on them animate their entries (staggered pop-ins
 | Playing time | Hour and time of day when games ended |
 | Best friend | Most-played opponent (at least 2 games) |
 | Repertoire evolution | Top opening in Jan–Mar, Apr–Jun, Jul–Sep, Oct–Nov |
-| Playing style | Checks and non-recapture captures compared with opponents'; who struck first. No engine |
 | Around the world | Country on up to 100 opponent profiles, loaded in the background |
 
 Known limits: a day counts when a game *ends* on it, so daily (correspondence) games only count on the day they finish, and a game that runs past midnight counts for the next day. Ratings from different modes are not comparable, so the upset and weakness slides show each game's mode.
 
 Not built yet: the optional Stockfish chapter.
+
+## Compare and challenge
+
+- `/compare/a/b`: side-by-side figures for two players, from the same summaries as the story
+- `/challenge/username`: a link to send; the visitor enters their name and sees the comparison
+- Not built: visitor counter and leaderboard (they need a database)
 
 ## Roadmap
 
