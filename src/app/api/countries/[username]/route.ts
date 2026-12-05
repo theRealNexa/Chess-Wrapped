@@ -1,4 +1,5 @@
 import { getCountries } from "@/lib/countries";
+import { REVALIDATE_SECONDS } from "@/lib/chesscom";
 import { resolveTimeZone } from "@/lib/stats";
 import { getYearSummary } from "@/lib/wrapped";
 
@@ -14,7 +15,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
     const timeZone = resolveTimeZone(new URL(request.url).searchParams.get("tz"));
     const summary = await getYearSummary(username.toLowerCase(), timeZone);
     if (!summary) return Response.json({ error: "Player not found" }, { status: 404 });
-    return Response.json(await getCountries(summary.insights.opponentSample));
+    const sample = summary.insights.opponentSample;
+    const countries = await getCountries(sample);
+    // Let Vercel's edge keep a complete answer. A partial one is asked for again.
+    const cache = countries.checked === sample.length ? `public, max-age=0, s-maxage=${REVALIDATE_SECONDS}` : "no-store";
+    return Response.json(countries, { headers: { "Cache-Control": cache } });
   } catch {
     return Response.json({ error: "Could not read opponent profiles" }, { status: 502 });
   }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { summarize } from "../src/lib/stats";
+import { summarize, withRatings } from "../src/lib/stats";
 import { apiGame } from "./helpers";
 
 describe("what counts", () => {
@@ -39,4 +39,12 @@ describe("what counts", () => {
     expect(summary.total.games).toBe(0);
     expect(summary.insights.bestWin).toBeNull();
   });
+});
+
+test("ratings are added on top of the games, and can be refreshed", () => {
+  const cached = summarize("me", [apiGame("2026-05-01T12:00:00Z")], {});
+  const rating = (r: number) => withRatings(cached, { chess_blitz: { last: { rating: r } } }).modes[1];
+  expect(rating(1100)).toMatchObject({ mode: "blitz", games: 1, currentRating: 1100 });
+  expect(rating(1200).currentRating).toBe(1200);
+  expect(cached.modes[1].currentRating).toBeNull();
 });

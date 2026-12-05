@@ -231,15 +231,7 @@ export function summarize(
     });
   }
 
-  const modes: ModeSummary[] = MODES.map((mode) => {
-    const s = stats[`chess_${mode}`];
-    return {
-      mode,
-      ...byMode[mode],
-      currentRating: s?.last?.rating ?? null,
-      bestRating: s?.best?.rating ?? null,
-    };
-  });
+  const modes: ModeSummary[] = MODES.map((mode) => ({ mode, ...byMode[mode], currentRating: null, bestRating: null }));
   const top = [...modes].sort((a, b) => b.games - a.games)[0];
 
   let busiestDay: Habits["busiestDay"] = null;
@@ -254,7 +246,7 @@ export function summarize(
 
   const activeDays = perDay.size;
 
-  return {
+  const summary: YearSummary = {
     username,
     periodLabel: PERIOD.label,
     total: withRates(total),
@@ -278,5 +270,17 @@ export function summarize(
       timeControls: topControls,
       mostPlayedControl: topControls[0]?.control ?? null,
     },
+  };
+  return withRatings(summary, stats);
+}
+
+/** Adds current and best ratings, which come from /stats and not from the games. */
+export function withRatings(summary: YearSummary, stats: PlayerStats): YearSummary {
+  return {
+    ...summary,
+    modes: summary.modes.map((m) => {
+      const s = stats[`chess_${m.mode}`];
+      return { ...m, currentRating: s?.last?.rating ?? null, bestRating: s?.best?.rating ?? null };
+    }),
   };
 }

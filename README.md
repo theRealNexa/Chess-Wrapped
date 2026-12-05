@@ -40,7 +40,7 @@ Pages that read days or hours take `?tz=` (an IANA time zone such as `Africa/Lag
 
 ## The story
 
-Tap right or left to move, hold to pause. Each slide opens with a short chess move. A loader shows for at least 5 seconds, and a background beat can be switched off.
+Tap right or left to move, hold to pause. Each slide opens with a short chess move. A loader shows for at least 2 seconds, and until the results are ready, and a background beat can be switched off.
 
 1. Intro
 2. The year at a glance (games, results, current ratings)
@@ -119,7 +119,9 @@ Compares games, win rate, time played, active days, game streak, win streak, gia
 
 - Requests are made one at a time, as Chess.com asks. Archives from December 2025 to December 2026 are read so that games near the boundaries aren't missed.
 - A rate limit, server error or network failure is tried 3 times, then an error is shown instead of partial totals.
-- The computed summary (not the raw archives) is cached for 12 hours per username and time zone. Change the key in `src/lib/wrapped.ts` whenever the summary's shape or rules change.
+- The period is over, so the computed summary (not the raw archives) is cached for 30 days per username and time zone. Change the key in `src/lib/wrapped.ts` whenever the summary's shape or rules change.
+- Current ratings are not cached: a returning player costs one request. If it fails, the year shows without ratings.
+- Opponent locations are cached for 30 days, and Vercel's edge may keep a complete country result as long. The cache can drop unused entries sooner.
 
 ## Structure
 

@@ -16,7 +16,9 @@ const ARCHIVES = [
   ...Array.from({ length: 12 }, (_, i) => `2026/${String(i + 1).padStart(2, "0")}`),
 ];
 
-export const REVALIDATE_SECONDS = 60 * 60 * 12;
+// The reporting period has ended, so its games and opponents' countries hardly change.
+// Current ratings do change, and are not cached.
+export const REVALIDATE_SECONDS = 60 * 60 * 24 * 30;
 
 export interface Side {
   username: string;
@@ -55,7 +57,6 @@ const HEADERS = {
   "User-Agent": "Chess-Wrapped/0.1 (github.com/theRealNexa/Chess-Wrapped)",
 };
 
-// Chess.com refreshes endpoints at most every 12h, so cache for that long.
 // Waits before the 2nd and 3rd attempts.
 const RETRY_DELAYS_MS = [1000, 3000];
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -65,7 +66,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const isTemporary = (e: unknown) =>
   !(e instanceof ChessComError) || e.status === 429 || e.status >= 500;
 
-// Responses are not cached here; see getYearSummary() in wrapped.ts.
+// Responses are not cached here; see wrapped.ts.
 async function getOnce<T>(path: string): Promise<T | null> {
   const res = await fetch(`${BASE}/${path}`, {
     headers: HEADERS,
