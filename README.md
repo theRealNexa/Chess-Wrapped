@@ -100,6 +100,12 @@ Known limits: a day counts when a game *ends* on it, so daily (correspondence) g
 
 Not built yet: the optional Stockfish chapter.
 
+## Compare and challenge
+
+- `/compare/a/b`: side-by-side figures for two players, from the same summaries as the story
+- `/challenge/username`: a link to send; the visitor enters their name and sees the comparison
+- Not built: visitor counter and leaderboard (they need a database)
+
 ## Roadmap
 
 - Next section: TBD

@@ -38,7 +38,7 @@ export default function UsernameForm() {
         spellCheck={false}
         aria-label="Chess.com username"
       />
-      <button type="submit" className="cta">Get my wrapped</button>
+      <button type="submit" className="cta">Wrap it →</button>
       {error && <p className="error">{error}</p>}
     </form>
   );

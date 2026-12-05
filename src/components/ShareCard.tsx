@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import ChallengeButton from "./ChallengeButton";
 import { CARD_H, CARD_STYLES, CARD_THEMES, CARD_W, drawCard, loadCardFonts, type CardStyle } from "@/lib/cards";
 import type { YearSummary } from "@/lib/stats";
 
@@ -78,6 +79,7 @@ export default function ShareCard({ data, onReplay }: { data: YearSummary; onRep
         <button type="button" className="cta" onClick={share} disabled={!file}>Share</button>
         <button type="button" className="cta ghost" onClick={save} disabled={!file}>Save image</button>
       </div>
+      <ChallengeButton username={data.username} label="⚔ Challenge a friend" className="challenge" />
       <div className="links">
         <button type="button" onClick={onReplay}>↺ Replay</button>
         <Link href="/">Another player →</Link>
