@@ -15,7 +15,10 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build    # production build
 npm start        # serve the build
+npm test         # run the tests once (npm run test:watch to keep them running)
 ```
+
+The tests run on Vitest and need Node 20.19 or newer, or 22.12 or newer.
 
 ## Pages
 
@@ -143,6 +146,8 @@ src/components/ShareCard.tsx   Recap card screen
 src/components/CompareCard.tsx Comparison card screen
 src/components/useCardShare.ts Share, save and copy the link
 
+src/lib/*.test.ts              Tests, next to the code they cover
+src/lib/__fixtures__/          Builders for Chess.com games used by the tests
 scripts/build-opening-data.mjs Rebuilds opening-data.json from a clone of the dataset
 scripts/loyalty.mjs            Loyalty figures for calibrating opening types
 ```
@@ -151,7 +156,6 @@ Both scripts need Node 22.18 or newer, for example `node scripts/loyalty.mjs use
 
 ## Not built yet
 
-- Automated tests
 - Visitor counter and leaderboard (they need a database)
 - Roast-style personality slides
 - Optional Stockfish chapter
