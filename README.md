@@ -51,18 +51,52 @@ Open http://localhost:3000, enter a Chess.com username. Tap right/left to move b
 - Loyalty = core games ÷ recognised-opening games
 - Classification cut-offs (75 / 60 / 40 / 25%) are **provisional**. Check them with `node scripts/loyalty.mjs user1 user2 ...`
 
+## Slide order
+
+1. Intro
+2. The year at a glance
+3. Total playtime (minutes)
+4. First game of the year
+5. Peak activity (busiest month + monthly bars)
+6. Busiest day
+7. Longest streak kept
+8. Winning streak and losing streak, side by side
+9. David and Goliath moment + moment of weakness
+10. Competitive edge
+11. White vs Black win-rate comparison
+12. How your games end (resigned vs checkmated, for losses and wins)
+13. Playing time
+14. Favourite opening
+15. Opening diversity
+16. Repertoire evolution
+17. Playing style
+18. Best friend
+19. Chess around the world
+20. Share card
+
+Slides with more than one thing on them animate their entries (staggered pop-ins, slides from the sides, count-up numbers). Styles are in `story-motion.css`, and motion is switched off for visitors who prefer reduced motion.
+
 ## Recap insights
 
 | Slide | How it is worked out |
 | --- | --- |
-| Daily / winning streak | Consecutive calendar days with a game; consecutive wins (a draw ends it) |
+| Total playtime | PGN start to end time; time control if missing. Live games only. Shown in minutes |
+| First game | Earliest game in the period by end time |
+| Busiest day | Day with the most games, shown separately from the busiest month, so the two can differ |
+| Longest streak kept | Consecutive calendar days with a game |
+| Winning / losing streak | Consecutive wins; consecutive losses. A draw ends either run |
+| David and Goliath | Highest-rated opponent you beat (rating recorded in that game; earliest game wins a tie) |
+| Moment of weakness | Lowest-rated opponent who beat you (same rules) |
+| Competitive edge | Opponent more than 25 points above or below, using post-game ratings |
+| White vs Black | Black win rate minus White win rate, in percentage points. Needs 10+ games with each colour |
+| How your games end | Chess.com result codes: your losses by how *you* lost (resigned, checkmated, timeout), your wins by how *they* lost. Draws aren't counted |
 | Playing time | Hour and time of day when games ended |
-| Total playtime | PGN start to end time; time control if missing. Live games only |
 | Best friend | Most-played opponent (at least 2 games) |
 | Repertoire evolution | Top opening in Jan–Mar, Apr–Jun, Jul–Sep, Oct–Nov |
-| Competitive edge | Opponent more than 25 points above or below, using post-game ratings |
 | Playing style | Checks and non-recapture captures compared with opponents'; who struck first. No engine |
 | Around the world | Country on up to 100 opponent profiles, loaded in the background |
+
+Known limits: a day counts when a game *ends* on it, so daily (correspondence) games only count on the day they finish, and a game that runs past midnight counts for the next day. Ratings from different modes are not comparable, so the upset and weakness slides show each game's mode.
 
 Not built yet: the optional Stockfish chapter.
 
@@ -79,8 +113,10 @@ src/lib/openings.ts            Opening repertoire rules
 scripts/loyalty.mjs            Loyalty figures for calibrating labels
 src/lib/insights.ts            Recap insight calculations
 src/lib/countries.ts           Opponent countries
+src/lib/format.ts              Number, date and game-line formatting
 src/app/api/countries/         Background countries lookup
-src/components/slides.tsx      Slide content
+src/components/slides.tsx      Slide content and order
+src/components/Motion.tsx      Staggered-entry delay helper + CountUp
 src/lib/wrapped.ts             Fetch + summarize, cached
 src/components/Story.tsx       Tap-through story UI
 src/components/WrappedGate.tsx 5s minimum loader + sound toggle
@@ -90,6 +126,7 @@ src/components/ShareCard.tsx   Share/save screen
 src/lib/cards.ts               Canvas share cards
 src/lib/beat.ts                Background beat (Web Audio, no files)
 src/components/story-habits.css  Section 2 slide styles
+src/components/story-motion.css  Entry animations, streak / duel / endings styles
 src/components/UsernameForm.tsx
 src/app/page.tsx               Landing
 src/app/wrapped/[username]/    Wrapped route
