@@ -13,10 +13,10 @@
 .home-hero .form .cta { padding: .55rem .9rem; border-radius: 999px; font-size: .82rem; }
 .home-hero .form .error { order: 3; width: 100%; padding-bottom: .2rem; }
 
-.duo { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
-.duo-row { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; gap: .35rem; }
+.compare-toggle { margin-top: .75rem; padding: .55rem 1.1rem; border-radius: 999px; border: 1px solid var(--accent); background: none; color: var(--accent); font-weight: 700; font-size: .82rem; cursor: pointer; font-family: var(--sans), var(--pieces); }
+.duo { margin-top: .6rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.duo-row { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .35rem; }
 .duo input { min-width: 0; padding: .55rem .6rem; border-radius: 10px; border: 1px solid #2d3a2d; background: var(--card); color: var(--text); font-size: 16px; }
-.duo span { font: 500 .65rem var(--mono); color: var(--muted); }
 .duo-row button { padding: .6rem .7rem; border-radius: 10px; border: 1px solid var(--accent); background: none; color: var(--accent); font-weight: 700; font-size: .78rem; cursor: pointer; }
 .textlink { background: none; border: 0; padding: .2rem; color: var(--muted); font: 500 .68rem var(--mono); cursor: pointer; }
 .duo .challenge-link { font: 500 .65rem var(--mono); overflow-wrap: anywhere; user-select: all; }

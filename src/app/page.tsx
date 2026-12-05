@@ -1,4 +1,3 @@
-import CompareForm from "@/components/CompareForm";
 import LandingBoard from "@/components/LandingBoard";
 import UsernameForm from "@/components/UsernameForm";
 import "./home.css";
@@ -18,11 +17,6 @@ export default function Home() {
         <h1 className="hero">Your year in chess.</h1>
         <p className="sub">Replay your January to November on Chess.com as a story, then share the card.</p>
         <UsernameForm />
-      </section>
-
-      <section aria-labelledby="duel">
-        <h2 id="duel" className="eyebrow">Head to head</h2>
-        <CompareForm />
       </section>
 
       <ul className="chips" aria-label="What’s inside">

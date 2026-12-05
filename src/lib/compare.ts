@@ -44,7 +44,6 @@ export function compareRows(a: YearSummary, b: YearSummary): CompareRow[] {
   rows.push(
     plain("Favourite opening", (d) => d.insights.favouriteOpening?.name ?? "—"),
     plain("Main mode", (d) => (d.mostPlayed ? MODE_LABEL[d.mostPlayed] : "—")),
-    plain("Style", (d) => (d.insights.style ? `${d.insights.style.tone}, ${d.insights.style.initiative.toLowerCase()}` : "—")),
   );
   return rows;
 }
