@@ -19,6 +19,8 @@ const BAR_MAX_PX = 96;
 const TOP_OPENINGS = 4;
 /** Fewest games with each colour before White and Black are compared. */
 const MIN_PER_COLOUR = 10;
+/** Fewest opponents with a located profile before the countries slide talks about shares. */
+const MIN_LOCATED = 10;
 
 function Bars({
   rows,
@@ -171,6 +173,37 @@ function endingNarratives({ won, lost }: Endings): string[] {
     }
   }
   return lines;
+}
+
+/** Rounded down, never up, and deliberately loose: this is for fun, not a census. */
+function vagueShare(percent: number): string {
+  if (percent >= 90) return "Nearly all";
+  if (percent >= 50) return "More than half";
+  if (percent >= 10) return `Over ${Math.floor(percent / 5) * 5}%`;
+  return "A few";
+}
+
+/**
+ * Where opponents were located, as bars and one rounded sentence: no counts anywhere.
+ * Shares are of the sampled opponents whose profile lists a location. "Located" on purpose:
+ * a profile shows where someone is, not where they are from.
+ */
+function CountriesView({ c }: { c: Countries }) {
+  const share = (players: number) => (players / c.located) * 100;
+  const lead = c.top[0];
+  const elsewhere = c.located - c.top.reduce((sum, t) => sum + t.players, 0);
+  const rows = [
+    ...c.top.map((t, n) => ({ label: t.name, value: "", width: share(t.players), top: n === 0 })),
+    ...(elsewhere > 0 ? [{ label: "Elsewhere", value: "", width: share(elsewhere) }] : []),
+  ];
+  return (
+    <>
+      <h2 className="mid pop" style={delay(100)}>
+        {vagueShare(share(lead.players))} of your opponents were located in {lead.name}.
+      </h2>
+      <Bars rows={rows} start={400} />
+    </>
+  );
 }
 
 export function buildSlides(d: YearSummary, countries: CountriesState): Slide[] {
@@ -507,28 +540,19 @@ export function buildSlides(d: YearSummary, countries: CountriesState): Slide[] 
     )}
   </>);
 
-  add("race", "ink", "Where did they come from?", <>
+  // Chess around the world: where opponents were located. Bars and a rounded sentence, never counts.
+  add("race", "ink", "Where in the world were they?", <>
     <p className="eyebrow">Chess around the world</p>
     {typeof countries === "string" ? (
       <p className="sub">
         {countries === "loading" ? "Still reading opponent profiles… tap back in a moment." : "Couldn’t read opponent profiles this time."}
       </p>
-    ) : countries.top.length ? (
-      <>
-        <h2 className="mid">{countries.total} {countries.total === 1 ? "country" : "countries"} faced you</h2>
-        <Bars rows={countries.top.map((c, n) => ({
-          label: c.name,
-          value: fmt(c.players),
-          width: (c.players / countries.top[0].players) * 100,
-          top: n === 0,
-        }))} />
-        <p className="hint">
-          Opponents per country, from {fmt(countries.located)} profiles with a location. Checked {fmt(countries.checked)} of{" "}
-          {fmt(x.opponents)} opponents.
-        </p>
-      </>
+    ) : countries.located >= MIN_LOCATED ? (
+      <CountriesView c={countries} />
+    ) : countries.located > 0 ? (
+      <p className="sub">Hardly anyone lists a location, so your opponents stay a mystery.</p>
     ) : (
-      <p className="sub">None of the profiles checked had a country.</p>
+      <p className="sub">Your opponents are keeping their locations to themselves.</p>
     )}
   </>);
 
