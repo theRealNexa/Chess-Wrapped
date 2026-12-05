@@ -22,16 +22,11 @@ function upset(d: YearSummary) {
 /** Head-to-head rows built only from stats the recap already calculates. */
 export function compareRows(a: YearSummary, b: YearSummary): CompareRow[] {
   const both = <T,>(pick: (d: YearSummary) => T): [T, T] => [pick(a), pick(b)];
-  const hours = scored("Time played", ...both((d) => d.insights.playtime.seconds), fmtDuration);
-  // Mark estimates the same way the story and share card do
-  both((d) => d.insights.playtime.estimated).forEach((estimated, i) => {
-    if (estimated) hours.values[i] = `≈${hours.values[i]}`;
-  });
-
   const rows: CompareRow[] = [
     scored("Games played", ...both((d) => d.total.games)),
     scored("Win rate", ...both((d) => d.total.winRate), (n) => `${n}%`),
-    hours,
+    // "≈" matches how the story and share card show playing time
+    scored("Time played", ...both((d) => d.insights.playtime.seconds), (n) => `≈${fmtDuration(n)}`),
     scored("Active days", ...both((d) => d.habits.activeDays)),
     scored("Daily streak", ...both((d) => d.insights.dailyStreak?.days ?? 0)),
     scored("Win streak", ...both((d) => d.insights.winStreak?.games ?? 0)),
