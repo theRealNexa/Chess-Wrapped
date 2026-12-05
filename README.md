@@ -15,7 +15,16 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build    # production build
 npm start        # serve the build
+npm test         # calculation tests
 ```
+
+## Tests
+
+`npm test` runs the Vitest tests in `tests/` against made-up games: streaks, notable games, playtime, the period cutoff, openings and comparison scoring. It needs Node 22.12 or newer. GitHub Actions runs the tests and a build on every pull request.
+
+The pages, cards and sharing have no automated tests, and nothing calls the real Chess.com.
+
+`node scripts/load.mjs <url> [requests] [at a time]` measures response times. Keep it small against a live site: every uncached username makes the app call Chess.com.
 
 ## Pages
 
@@ -143,6 +152,8 @@ src/components/ShareCard.tsx   Recap card screen
 src/components/CompareCard.tsx Comparison card screen
 src/components/useCardShare.ts Share, save and copy the link
 
+tests/                         Calculation tests
+scripts/load.mjs               Response time check
 scripts/build-opening-data.mjs Rebuilds opening-data.json from a clone of the dataset
 scripts/loyalty.mjs            Loyalty figures for calibrating opening types
 ```
@@ -151,7 +162,7 @@ Both scripts need Node 22.18 or newer, for example `node scripts/loyalty.mjs use
 
 ## Not built yet
 
-- Automated tests
+- Browser tests
 - Visitor counter and leaderboard (they need a database)
 - Roast-style personality slides
 - Optional Stockfish chapter
