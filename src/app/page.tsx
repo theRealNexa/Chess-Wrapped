@@ -3,7 +3,7 @@ import LandingBoard from "@/components/LandingBoard";
 import UsernameForm from "@/components/UsernameForm";
 import "./home.css";
 
-const INSIDE = ["Streaks", "Openings", "Giant-killer win", "Playtime", "Best friend", "Playing style", "Share card"];
+const INSIDE = ["Streaks", "Openings", "Giant-killer win", "Playtime", "Best friend", "Share card"];
 
 export default function Home() {
   return (
