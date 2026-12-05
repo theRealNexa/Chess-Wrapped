@@ -100,6 +100,7 @@ Not built yet: the optional Stockfish chapter.
 
 ## Compare and challenge
 
+- Sharing or saving a card also copies its link: a recap card links to `/wrapped/username?card=1`, a comparison card to `/compare/a/b`
 - `/compare/a/b`: side-by-side figures for two players, from the same summaries as the story, plus a shareable comparison card
 - `/challenge/username`: a link to send; the visitor enters their name and sees the comparison
 - Not built: visitor counter and leaderboard (they need a database)

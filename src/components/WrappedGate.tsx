@@ -11,9 +11,10 @@ const MIN_LOADING_MS = 5000;
  * The results are not mounted before then, so the story starts at slide 1.
  * Also owns the background beat.
  */
-export default function WrappedGate({ children }: { children: ReactNode }) {
-  const [minDone, setMinDone] = useState(false);
-  const [soundOn, setSoundOn] = useState(true);
+export default function WrappedGate({ children, quick = false }: { children: ReactNode; quick?: boolean }) {
+  // `quick` (a shared card link): no minimum wait, and sound stays off until asked for
+  const [minDone, setMinDone] = useState(quick);
+  const [soundOn, setSoundOn] = useState(!quick);
 
   useEffect(() => {
     const timer = setTimeout(() => setMinDone(true), MIN_LOADING_MS);
