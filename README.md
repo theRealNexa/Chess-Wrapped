@@ -1,4 +1,4 @@
-# ChessReviewed
+# BoardReviewed
 
 Rewind your chess year: a story-style recap of a Chess.com player's 2026, with shareable cards and head-to-head comparison.
 
