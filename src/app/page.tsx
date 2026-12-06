@@ -11,7 +11,7 @@ const GITHUB_USER = "theRealNexa";
 const REPO_URL = "https://github.com/theRealNexa/Chess-Wrapped";
 const LINKEDIN_URL = "https://www.linkedin.com/in/kasali-damilola/";
 // Set this to the full profile address (https://x.com/yourhandle); while it is empty, the X icon is hidden.
-const X_URL = "";
+const X_URL = "https://x.com/iamdammyyy";
 
 const INSIDE = ["Streaks", "Openings", "Giant-killer win", "Playtime", "Best friend", "Share card"];
 const IDEAS = ["Roast-style personality slides", "A live leaderboard", "An optional Stockfish chapter", "New share card designs"];
