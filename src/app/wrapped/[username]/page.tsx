@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { after } from "next/server";
 import Story from "@/components/Story";
 import WrappedGate from "@/components/WrappedGate";
 import { ChessComError } from "@/lib/chesscom";
+import { recordWrapped } from "@/lib/counter";
 import { resolveTimeZone } from "@/lib/stats";
 import { getYearSummary } from "@/lib/wrapped";
 
@@ -51,6 +53,9 @@ async function Results({ username, timeZone, atCard }: { username: string; timeZ
     if (data.total.games === 0) {
       return <Message title="No games found" body={`No standard chess games for ${username} between January and November 2026.`} />;
     }
+
+    // Counted only for a real, loaded wrapped, and after the response so it never slows the page.
+    after(() => recordWrapped(data.username));
 
     return <Story data={data} startAtCard={atCard} />;
   } catch (e) {

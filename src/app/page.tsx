@@ -1,6 +1,10 @@
 import LandingBoard from "@/components/LandingBoard";
 import UsernameForm from "@/components/UsernameForm";
+import WrappedCount from "@/components/WrappedCount";
 import "./home.css";
+
+// The count refreshes about once a minute.
+export const revalidate = 60;
 
 const INSIDE = ["Streaks", "Openings", "Giant-killer win", "Playtime", "Best friend", "Share card"];
 
@@ -17,6 +21,7 @@ export default function Home() {
         <h1 className="hero">Your year in chess.</h1>
         <p className="sub">Replay your January to November on Chess.com as a story, then share the card.</p>
         <UsernameForm />
+        <WrappedCount />
       </section>
 
       <ul className="chips" aria-label="What’s inside">
