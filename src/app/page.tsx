@@ -8,7 +8,7 @@ export default function Home() {
   return (
     <main className="home">
       <header className="home-bar">
-        <span className="home-brand">♞ ChessWrapped</span>
+        <span className="home-brand">♞ BoardReview</span>
         <span className="home-year">2026</span>
       </header>
 

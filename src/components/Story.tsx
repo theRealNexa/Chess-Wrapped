@@ -124,7 +124,7 @@ export default function Story({ data, startAtCard = false }: { data: YearSummary
           </div>
         ))}
       </div>
-      <p className="brand">♞ ChessWrapped</p>
+      <p className="brand">♞ BoardReview</p>
 
       {slide ? (
         <>
