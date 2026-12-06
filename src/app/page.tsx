@@ -1,11 +1,13 @@
 import LandingBoard from "@/components/LandingBoard";
+import RecentPlayers from "@/components/RecentPlayers";
 import UsernameForm from "@/components/UsernameForm";
 import WrappedCount from "@/components/WrappedCount";
 import "./home.css";
 
-// The count refreshes about once a minute.
+// The count and the recent players refresh about once a minute.
 export const revalidate = 60;
 
+const REPO_URL = "https://github.com/theRealNexa/Chess-Wrapped";
 const INSIDE = ["Streaks", "Openings", "Giant-killer win", "Playtime", "Best friend", "Share card"];
 
 export default function Home() {
@@ -13,7 +15,10 @@ export default function Home() {
     <main className="home">
       <header className="home-bar">
         <span className="home-brand">♞ BoardReview</span>
-        <span className="home-year">2026</span>
+        <span className="home-side">
+          <a className="home-star" href={REPO_URL} target="_blank" rel="noopener noreferrer">★ Star on GitHub</a>
+          <span className="home-year">2026</span>
+        </span>
       </header>
 
       <section className="home-hero">
@@ -22,6 +27,7 @@ export default function Home() {
         <p className="sub">Replay your January to November on Chess.com as a story, then share the card.</p>
         <UsernameForm />
         <WrappedCount />
+        <RecentPlayers />
       </section>
 
       <ul className="chips" aria-label="What’s inside">
