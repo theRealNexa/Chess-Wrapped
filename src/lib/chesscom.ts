@@ -8,15 +8,38 @@ export const PERIOD = {
   end: Date.UTC(2026, 11, 1) / 1000,
 };
 
-// Archives to fetch: the period plus one month on each side, because a game near a
-// boundary can sit in a neighbouring month's archive on the player's own calendar.
+// Chess.com files games by UTC month, but the period is read on the player's own calendar.
+// So a game can sit in the archive of a month either side of the period:
+//   - ahead of UTC (Lagos, Europe, Asia): the first hours of Jan 1 are still Dec 31 in UTC
+//   - behind UTC (the Americas): the evening of Nov 30 is already Dec 1 in UTC
+// The other side never matters, so each player fetches at most one extra month.
 // summarize() trims to the exact dates.
-const ARCHIVES = [
-  "2025/12",
-  ...Array.from({ length: 12 }, (_, i) => `2026/${String(i + 1).padStart(2, "0")}`),
-];
+const PERIOD_MONTHS = Array.from({ length: 11 }, (_, i) => `2026/${String(i + 1).padStart(2, "0")}`);
 
-export const REVALIDATE_SECONDS = 60 * 60 * 12;
+/** Minutes the zone is ahead of UTC (negative when behind) at the given moment. */
+export function utcOffsetMinutes(timeZone: string, epochMs: number): number {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(epochMs));
+  const p: Record<string, number> = {};
+  for (const part of parts) if (part.type !== "literal") p[part.type] = Number(part.value);
+  const asIfUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second);
+  return Math.round((asIfUtc - Math.floor(epochMs / 1000) * 1000) / 60_000);
+}
+
+/** The monthly archives that can hold games for the period, for a player in this zone. */
+export function archiveMonths(timeZone = "UTC"): string[] {
+  const aheadAtStart = utcOffsetMinutes(timeZone, PERIOD.start * 1000 - 1) > 0;
+  const behindAtEnd = utcOffsetMinutes(timeZone, PERIOD.end * 1000) < 0;
+  return [...(aheadAtStart ? ["2025/12"] : []), ...PERIOD_MONTHS, ...(behindAtEnd ? ["2026/12"] : [])];
+}
 
 export interface Side {
   username: string;
@@ -32,7 +55,7 @@ export interface ChessComGame {
   time_control?: string; // e.g. "600", "180+2", "1/259200" (daily)
   white: Side;
   black: Side;
-  pgn?: string; // opening is read from its headers
+  pgn?: string; // only its header lines are read: times and opening
   eco?: string; // opening URL
 }
 
@@ -55,7 +78,6 @@ const HEADERS = {
   "User-Agent": "Chess-Wrapped/0.1 (github.com/theRealNexa/Chess-Wrapped)",
 };
 
-// Chess.com refreshes endpoints at most every 12h, so cache for that long.
 // Waits before the 2nd and 3rd attempts.
 const RETRY_DELAYS_MS = [1000, 3000];
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -65,7 +87,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const isTemporary = (e: unknown) =>
   !(e instanceof ChessComError) || e.status === 429 || e.status >= 500;
 
-// Responses are not cached here; see getYearSummary() in wrapped.ts.
+// Responses are not cached here; see games.ts, wrapped.ts and countries.ts.
 async function getOnce<T>(path: string): Promise<T | null> {
   const res = await fetch(`${BASE}/${path}`, {
     headers: HEADERS,
@@ -100,12 +122,8 @@ export function getProfile(username: string) {
   return getJson<{ country?: string }>(username);
 }
 
-/** Monthly archives, fetched serially (Chess.com asks clients not to parallelize). */
-export async function getPeriodGames(username: string): Promise<ChessComGame[]> {
-  const all: ChessComGame[] = [];
-  for (const month of ARCHIVES) {
-    const data = await getJson<{ games: ChessComGame[] }>(`${username}/games/${month}`);
-    if (data?.games) all.push(...data.games);
-  }
-  return all;
+/** One monthly archive. Empty when the player has none for that month. */
+export async function getMonthGames(username: string, month: string): Promise<ChessComGame[]> {
+  const data = await getJson<{ games?: ChessComGame[] }>(`${username}/games/${month}`);
+  return data?.games ?? [];
 }
