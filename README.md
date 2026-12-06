@@ -1,4 +1,4 @@
-# ChessWrapped
+# BoardReview
 
 Your chess year, wrapped: a story-style recap of a Chess.com player's 2026, with shareable cards and head-to-head comparison.
 
