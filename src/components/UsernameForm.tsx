@@ -17,7 +17,7 @@ export default function UsernameForm() {
   const [error, setError] = useState("");
   const [compareError, setCompareError] = useState("");
 
-  function wrap(e: FormEvent) {
+  function review(e: FormEvent) {
     e.preventDefault();
     const u = value.trim();
     if (!VALID_USERNAME.test(u)) return setError(INVALID);
@@ -37,7 +37,7 @@ export default function UsernameForm() {
 
   return (
     <>
-      <form onSubmit={wrap} className="form">
+      <form onSubmit={review} className="form">
         <input
           {...input}
           value={value}
@@ -45,7 +45,7 @@ export default function UsernameForm() {
           placeholder="Chess.com username"
           aria-label="Chess.com username"
         />
-        <button type="submit" className="cta">Wrap it →</button>
+        <button type="submit" className="cta">Review it →</button>
         {error && <p className="error">{error}</p>}
       </form>
 

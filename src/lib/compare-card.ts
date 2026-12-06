@@ -56,5 +56,5 @@ export function drawCompareCard(
     text(row.values[1], 850, base, 42, 280, row.lead === 1 ? theme.accent : theme.fg);
   });
 
-  text("BoardReview", CARD_W / 2, 1850, 44, 920);
+  text("ChessReviewed", CARD_W / 2, 1850, 44, 920);
 }

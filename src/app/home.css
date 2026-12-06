@@ -1,9 +1,12 @@
 .home { max-width: 440px; margin: 0 auto; padding: 1rem 1.25rem 1.25rem; min-height: 100dvh; display: flex; flex-direction: column; gap: 1.5rem; }
-.home-bar { display: flex; justify-content: space-between; align-items: center; font: 500 .68rem var(--mono), var(--pieces); letter-spacing: .14em; text-transform: uppercase; }
+.home-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; font: 500 .68rem var(--mono), var(--pieces); letter-spacing: .14em; text-transform: uppercase; }
 .home-year { border: 1px solid #ffffff2a; border-radius: 999px; padding: .15rem .55rem; color: var(--accent-2); }
-.home-side { display: flex; align-items: center; gap: .5rem; }
-.home-star { color: var(--accent); text-decoration: none; letter-spacing: .08em; white-space: nowrap; }
+.home-side { display: flex; align-items: center; gap: .6rem; margin-left: auto; }
+.home-star { display: inline-flex; align-items: center; gap: .4rem; color: var(--accent); text-decoration: none; letter-spacing: .08em; white-space: nowrap; }
 .home-star:hover, .home-star:focus-visible { text-decoration: underline; }
+.home-avatar { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--accent); object-fit: cover; background: var(--card); }
+.home-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #ffffff2a; color: var(--muted); }
+.home-icon:hover, .home-icon:focus-visible { color: var(--accent); border-color: var(--accent); }
 
 .home-hero { text-align: center; }
 .home-hero .scene { --card: #1a221b; --bar: #4f7d31; --sq: 22px; margin-bottom: .9rem; }
@@ -45,3 +48,12 @@
 
 /* The glow must not repeat if the page scrolls */
 body:has(.home) { height: auto; min-height: 100%; background-color: var(--bg); background-repeat: no-repeat; }
+
+/* About and contribution sections */
+.home-section { text-align: left; border-top: 1px solid #ffffff14; padding-top: 1.1rem; }
+.home-h2 { margin: 0 0 .5rem; font: 700 1.05rem var(--sans), var(--pieces); }
+.home-p { margin: 0 0 .6rem; color: var(--muted); font-size: .85rem; line-height: 1.6; }
+.home-list { margin: 0 0 .7rem; padding-left: 1.1rem; color: var(--muted); font-size: .85rem; line-height: 1.7; }
+.home-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+.home-links a { border: 1px solid var(--accent); border-radius: 999px; padding: .4rem .9rem; color: var(--accent); font: 700 .78rem var(--sans); text-decoration: none; }
+.home-links a:hover, .home-links a:focus-visible { background: var(--accent); color: var(--bg); }

@@ -11,7 +11,7 @@ export default function ChessLoader({ slow = false }: { slow?: boolean }) {
         <span className="knight">{"♞︎"}</span>
       </div>
       <h1 className="mid" role="status">
-        {slow ? "Still fetching your games…" : "Wrapping your year…"}
+        {slow ? "Still fetching your games…" : "Rewinding the clock…"}
       </h1>
       <p className="sub">{slow ? "Busy years take a little longer." : "Setting up the board."}</p>
     </main>

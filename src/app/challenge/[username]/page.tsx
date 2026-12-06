@@ -8,7 +8,7 @@ type Props = { params: Promise<{ username: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
-  return { title: "You’ve been challenged · BoardReview", description: `Compare your chess year with @${username.toLowerCase()}.` };
+  return { title: "You’ve been challenged · ChessReviewed", description: `Compare your chess year with @${username.toLowerCase()}.` };
 }
 
 export default async function ChallengePage({ params }: Props) {
@@ -21,7 +21,7 @@ export default async function ChallengePage({ params }: Props) {
       <h1 className="hero">@{username} wants to compare years.</h1>
       <p className="sub">Games, streaks, upsets and more, January to November 2026.</p>
       <AcceptForm challenger={username} />
-      <p className="hint"><Link href="/" style={{ color: "inherit" }}>Just see your own wrapped</Link></p>
+      <p className="hint"><Link href="/" style={{ color: "inherit" }}>Just review your own board</Link></p>
     </main>
   );
 }

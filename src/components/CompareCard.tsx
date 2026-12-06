@@ -23,7 +23,7 @@ export default function CompareCard({ names, score, rows, path }: { names: [stri
         if (stale || !el || !ctx) return;
         drawCompareCard(ctx, names, score, rows, CARD_THEMES[theme]);
         el.toBlob((blob) => {
-          if (blob && !stale) setFile(new File([blob], `boardreview-${names[0]}-vs-${names[1]}.png`, { type: "image/png" }));
+          if (blob && !stale) setFile(new File([blob], `chessreviewed-${names[0]}-vs-${names[1]}.png`, { type: "image/png" }));
         }, "image/png");
       });
     return () => {

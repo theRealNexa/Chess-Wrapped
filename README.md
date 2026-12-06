@@ -1,6 +1,6 @@
-# BoardReview
+# ChessReviewed
 
-Your chess year, wrapped: a story-style recap of a Chess.com player's 2026, with shareable cards and head-to-head comparison.
+Rewind your chess year: a story-style recap of a Chess.com player's 2026, with shareable cards and head-to-head comparison.
 
 **Period:** January 1 to November 30, 2026 · **Modes:** Bullet, Blitz, Rapid, Daily · standard chess only (no variants)
 
@@ -22,20 +22,20 @@ The tests run on Vitest and need Node 20.19 or newer, or 22.12 or newer.
 
 ## Visitor counter (optional)
 
-The landing page shows how many different players have wrapped. It needs two environment variables, listed in `.env.example`:
+The landing page shows how many different players have reviewed their year, and a strip of the last ten. It needs two environment variables, listed in `.env.example`:
 
 - `UPSTASH_REDIS_REST_URL`
 - `UPSTASH_REDIS_REST_TOKEN`
 
 Create a free Redis database at upstash.com and copy its REST URL and token. Put them in `.env.local` on your machine (never commit it) and in your host's environment settings. Without them the app works as normal and the counter is hidden.
 
-A player is counted once their wrapped has loaded successfully, by lower-case username, in a Redis set (`boardreview:players`), so refreshes and repeat visits don't raise the number. Failed lookups, unknown players and players with no games are not counted. The count on the landing page is read at most once a minute.
+A player is counted once their recap has loaded successfully, by lower-case username, in a Redis set (`boardreview:players`, a name kept from an earlier version of the project so the existing count carries over), so refreshes and repeat visits don't raise the number. Failed lookups, unknown players and players with no games are not counted. The count on the landing page is read at most once a minute.
 
 ## Pages
 
 | Route | What it does |
 | --- | --- |
-| `/` | Enter a username to see your wrapped, or compare it with someone else's |
+| `/` | Enter a username to review your year, or compare it with someone else's |
 | `/wrapped/{username}` | The story, ending on a share card. `?card=1` opens straight on the card |
 | `/compare/{a}/{b}` | Two players side by side, with a shareable comparison card |
 | `/challenge/{username}` | A link to send: the visitor enters their name and sees the comparison |

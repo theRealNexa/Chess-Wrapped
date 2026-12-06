@@ -75,7 +75,7 @@ export class ChessComError extends Error {
 
 const BASE = "https://api.chess.com/pub/player";
 const HEADERS = {
-  "User-Agent": "BoardReview/0.1 (github.com/theRealNexa/Chess-Wrapped)",
+  "User-Agent": "ChessReviewed/0.1 (github.com/theRealNexa/Chess-Wrapped)",
 };
 
 // Waits before the 2nd and 3rd attempts.

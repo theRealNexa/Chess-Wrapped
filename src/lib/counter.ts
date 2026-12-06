@@ -1,4 +1,4 @@
-// Server only: remembers the players whose wrapped has been fetched, in Upstash Redis.
+// Server only: remembers the players whose recap has been fetched, in Upstash Redis.
 //   - a set holds each name once, so refreshing or revisiting never raises the count
 //   - a short list holds the ten most recent players, newest first
 // With no credentials, or if Upstash is unreachable, everything quietly does nothing.
@@ -54,13 +54,13 @@ export async function recordWrapped(username: string): Promise<void> {
   ]);
 }
 
-/** How many different players have wrapped. Null if the count can't be read. */
+/** How many different players have reviewed their year. Null if the count can't be read. */
 export async function readWrappedCount(): Promise<number | null> {
   const n = await command(["SCARD", PLAYERS_KEY]);
   return typeof n === "number" ? n : null;
 }
 
-/** The last players to wrap, newest first. Empty if they can't be read. */
+/** The last players to review, newest first. Empty if they can't be read. */
 export async function readRecentPlayers(): Promise<string[]> {
   const list = await command(["LRANGE", RECENT_KEY, "0", String(RECENT_MAX - 1)]);
   if (!Array.isArray(list)) return [];

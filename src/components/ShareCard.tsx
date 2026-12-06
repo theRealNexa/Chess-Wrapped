@@ -28,7 +28,7 @@ export default function ShareCard({ data, countries, onReplay, shared }: Props) 
         if (stale || !el || !ctx) return;
         drawCard(ctx, data, style, CARD_THEMES[theme], countries);
         el.toBlob((blob) => {
-          if (blob && !stale) setFile(new File([blob], `boardreview-${data.username}-2026.png`, { type: "image/png" }));
+          if (blob && !stale) setFile(new File([blob], `chessreviewed-${data.username}-2026.png`, { type: "image/png" }));
         }, "image/png");
       });
     return () => {
