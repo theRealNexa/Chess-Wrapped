@@ -8,7 +8,7 @@ type Props = { params: Promise<{ username: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
-  return { title: "You’ve been challenged · ChessWrapped", description: `Compare your chess year with @${username.toLowerCase()}.` };
+  return { title: "You’ve been challenged · BoardReview", description: `Compare your chess year with @${username.toLowerCase()}.` };
 }
 
 export default async function ChallengePage({ params }: Props) {
