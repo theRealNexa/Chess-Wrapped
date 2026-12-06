@@ -4,10 +4,10 @@ import { Suspense, useEffect, useState, type ReactNode } from "react";
 import ChessLoader from "./ChessLoader";
 import { startBeat, stopBeat, unlockAudio } from "@/lib/beat";
 
-const MIN_LOADING_MS = 5000;
+const MIN_LOADING_MS = 2000;
 
 /**
- * Shows the loader for at least 5 seconds, and for longer if the results aren't ready.
+ * Shows the loader for at least 2 seconds, and for longer if the results aren't ready.
  * The results are not mounted before then, so the story starts at slide 1.
  * Also owns the background beat.
  */

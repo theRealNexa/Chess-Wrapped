@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ChessComError, getPeriodGames, getProfile, getStats } from "./chesscom";
+import { ChessComError, archiveMonths, getMonthGames, getProfile, getStats, utcOffsetMinutes } from "./chesscom";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const fetchMock = vi.fn<typeof fetch>();
@@ -73,42 +73,67 @@ describe("retries", () => {
   });
 });
 
-describe("getPeriodGames", () => {
-  it("reads the monthly archives one at a time, in order", async () => {
-    let running = 0;
-    let overlap = 0;
-    fetchMock.mockImplementation(async () => {
-      overlap = Math.max(overlap, ++running);
-      await Promise.resolve();
-      running--;
-      return json({ games: [] });
-    });
-    await getPeriodGames("someone");
-    expect(overlap).toBe(1);
-    const months = fetchMock.mock.calls.map((_, i) => urlOf(i).split("/games/")[1]);
-    expect(months[0]).toBe("2025/12");
-    expect(months[1]).toBe("2026/01");
-    expect(months.at(-1)).toBe("2026/12");
-    expect(months).toHaveLength(13);
+describe("getMonthGames", () => {
+  it("returns the games of one monthly archive", async () => {
+    fetchMock.mockResolvedValueOnce(json({ games: [{ url: "a" }, { url: "b" }] }));
+    expect(await getMonthGames("someone", "2026/03")).toHaveLength(2);
+    expect(urlOf(0)).toBe("https://api.chess.com/pub/player/someone/games/2026/03");
   });
 
-  it("collects games from every month and skips months with no archive", async () => {
-    fetchMock.mockImplementation(async (input) => {
-      const month = String(input).split("/games/")[1];
-      if (month === "2026/02") return new Response("{}", { status: 404 });
-      return json({ games: [{ url: `game-${month}` }] });
-    });
-    const games = await getPeriodGames("someone");
-    expect(games).toHaveLength(12);
-    expect(games.map((g) => g.url)).not.toContain("game-2026/02");
+  it("returns an empty list when there is no archive for that month", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("{}", { status: 404 }));
+    expect(await getMonthGames("someone", "2026/03")).toEqual([]);
+  });
+});
+
+describe("utcOffsetMinutes", () => {
+  const jan1 = Date.UTC(2026, 0, 1);
+  it("reads the offset of a zone at a moment", () => {
+    expect(utcOffsetMinutes("UTC", jan1)).toBe(0);
+    expect(utcOffsetMinutes("Africa/Lagos", jan1)).toBe(60);
+    expect(utcOffsetMinutes("Asia/Kolkata", jan1)).toBe(330);
+    expect(utcOffsetMinutes("America/New_York", jan1)).toBe(-300);
   });
 
-  it("fails, rather than returning partial totals, when a month keeps failing", async () => {
-    fetchMock.mockImplementation(async (input) =>
-      String(input).endsWith("2026/05") ? json({}, 500) : json({ games: [] })
-    );
-    const result = getPeriodGames("someone").catch((e: unknown) => e);
-    await vi.advanceTimersByTimeAsync(10_000);
-    expect(await result).toBeInstanceOf(ChessComError);
+  it("follows daylight saving", () => {
+    expect(utcOffsetMinutes("America/New_York", Date.UTC(2026, 6, 1))).toBe(-240);
+    expect(utcOffsetMinutes("Europe/London", Date.UTC(2026, 6, 1))).toBe(60);
+    expect(utcOffsetMinutes("Europe/London", jan1)).toBe(0);
+  });
+});
+
+describe("archiveMonths", () => {
+  const first = "2026/01";
+  const last = "2026/11";
+
+  it("reads January to November, and no December, for UTC and Britain in winter", () => {
+    for (const zone of ["UTC", "Europe/London"]) {
+      const months = archiveMonths(zone);
+      expect(months).toHaveLength(11);
+      expect(months[0]).toBe(first);
+      expect(months.at(-1)).toBe(last);
+    }
+  });
+
+  it("adds December 2025 for zones ahead of UTC", () => {
+    for (const zone of ["Africa/Lagos", "Europe/Paris", "Asia/Kolkata", "Asia/Tokyo", "Pacific/Auckland", "Pacific/Kiritimati"]) {
+      const months = archiveMonths(zone);
+      expect(months[0], zone).toBe("2025/12");
+      expect(months.at(-1), zone).toBe(last);
+      expect(months, zone).toHaveLength(12);
+    }
+  });
+
+  it("adds December 2026 for zones behind UTC", () => {
+    for (const zone of ["America/New_York", "America/Los_Angeles", "America/Sao_Paulo", "Pacific/Honolulu"]) {
+      const months = archiveMonths(zone);
+      expect(months[0], zone).toBe(first);
+      expect(months.at(-1), zone).toBe("2026/12");
+      expect(months, zone).toHaveLength(12);
+    }
+  });
+
+  it("defaults to UTC", () => {
+    expect(archiveMonths()).toEqual(archiveMonths("UTC"));
   });
 });

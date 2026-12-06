@@ -34,7 +34,7 @@ Pages that read days or hours take `?tz=` (an IANA time zone such as `Africa/Lag
 
 ## The story
 
-Tap right or left to move, hold to pause. Each slide opens with a short chess move. A loader shows for at least 5 seconds, and a background beat can be switched off.
+Tap right or left to move, hold to pause. Each slide opens with a short chess move. A loader shows for at least 2 seconds, and a background beat can be switched off.
 
 1. Intro
 2. The year at a glance (games, results, current ratings)
@@ -90,8 +90,8 @@ Compares games, win rate, time played, active days, game streak, win streak, gia
 | Most active hour | Hour in which games ended |
 | Best friend | Most-played opponent (at least 2 games) |
 | Opening changes | Top opening in Jan–Mar, Apr–Jun, Jul–Sep, Oct–Nov |
-| Locations | Country on up to 100 opponent profiles |
-| Current ratings | From the player's stats today, **not** limited to the period |
+| Locations | Country on up to 40 opponent profiles |
+| Current ratings | From the player's stats today, read fresh on every visit, **not** limited to the period |
 
 **Openings** are grouped by family, both colours together. The family comes from the name in Chess.com's opening URL, matched against the [Lichess openings dataset](https://github.com/lichess-org/chess-openings) (CC0). The ECO code is a backup only when it covers a single family; otherwise the game is left out.
 
@@ -107,13 +107,16 @@ Compares games, win rate, time played, active days, game streak, win streak, gia
 
 | Chess.com endpoint | Used for |
 | --- | --- |
-| `/pub/player/{username}/stats` | Current ratings |
+| `/pub/player/{username}/stats` | Current ratings, and whether the player exists. Read fresh on every visit |
 | `/pub/player/{username}/games/{year}/{month}` | Everything about the games |
 | `/pub/player/{username}` | Opponent locations |
 
-- Requests are made one at a time, as Chess.com asks. Archives from December 2025 to December 2026 are read so that games near the boundaries aren't missed.
-- A rate limit, server error or network failure is tried 3 times, then an error is shown instead of partial totals.
-- The computed summary (not the raw archives) is cached for 12 hours per username and time zone. Change the key in `src/lib/wrapped.ts` whenever the summary's shape or rules change.
+- Requests are made one at a time, as Chess.com asks. A rate limit, server error or network failure is tried 3 times, then an error is shown instead of partial totals.
+- Chess.com files games by UTC month, but the period is read on the player's own calendar. A player ahead of UTC (Lagos, Europe, Asia) also reads December 2025, for the first hours of Jan 1. A player behind UTC (the Americas) also reads December 2026, for the evening of Nov 30. Everyone else reads January to November only.
+- Games are cached month by month, by player, so a visit from another time zone reuses them. A month is kept for 30 days once it has ended, and for 12 hours before that. Only the fields the numbers use are stored (the PGN is cut to its time and opening tags), so a month fits Next's 2MB limit. A month that still doesn't fit is read each time.
+- The computed summary, without ratings, is cached for 12 hours per player and time zone. Change its key name in `src/lib/wrapped.ts` whenever the summary's shape or rules change.
+- Opponent countries are cached for 30 days per player.
+- Cache keys are built by `stableCache` in `src/lib/cache.ts` from a name and the arguments only. Next would otherwise include the function's compiled text, which differs between the page and the API route, so the route would not find the page's cached data.
 
 ## Structure
 
@@ -124,8 +127,11 @@ src/app/compare/[a]/[b]/       Comparison route
 src/app/challenge/[username]/  Challenge link route
 src/app/api/countries/         Opponent locations lookup
 
-src/lib/chesscom.ts            API client, period and retries
-src/lib/wrapped.ts             Fetch, summarise and cache
+src/lib/chesscom.ts            API client, period, archive months and retries
+src/lib/cache.ts               Data cache wrapper and lifetimes
+src/lib/games.ts               Games by month, through the cache
+src/lib/ratings.ts             Adds today's ratings to a summary
+src/lib/wrapped.ts             Summary and ratings for a player
 src/lib/stats.ts               Totals and playing habits
 src/lib/insights.ts            Streaks, notable games, opponents, playtime
 src/lib/openings.ts            Opening families and repertoire rules

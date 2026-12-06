@@ -1,6 +1,6 @@
 // Server only: counts the countries on a sample of opponents' public profiles.
-import { unstable_cache } from "next/cache";
-import { getProfile, REVALIDATE_SECONDS } from "./chesscom";
+import { getProfile } from "./chesscom";
+import { stableCache, TTL } from "./cache";
 import type { Countries } from "./countries-shared";
 
 export type { Countries };
@@ -9,10 +9,10 @@ const TIME_BUDGET_MS = 25_000;
 // Chess.com codes that are not ISO countries
 const EXTRA: Record<string, string> = { XE: "England", XS: "Scotland", XW: "Wales", XB: "Basque Country", XC: "Catalonia" };
 
-const getCountryCode = unstable_cache(
+const getCountryCode = stableCache(
+  "profile-country-v2",
   async (username: string) => (await getProfile(username))?.country?.split("/").pop() ?? null,
-  ["profile-country"],
-  { revalidate: REVALIDATE_SECONDS }
+  TTL.location
 );
 
 function countryName(code: string) {
