@@ -83,7 +83,7 @@ export interface Insights {
 
 /** Ratings in the archive are post-game, so small gaps are treated as equal. */
 export const RATING_GAP = 25;
-export const OPPONENT_SAMPLE = 100;
+export const OPPONENT_SAMPLE = 40;
 const QUARTERS = [
   { label: "Jan–Mar", months: [1, 2, 3] },
   { label: "Apr–Jun", months: [4, 5, 6] },
