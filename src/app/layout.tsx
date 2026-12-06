@@ -5,8 +5,8 @@ import "@fontsource/noto-sans-symbols-2/symbols-400.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "BoardReview",
-  description: "Your chess year, wrapped. January \u2014 November 2026.",
+  title: "ChessReviewed",
+  description: "Rewind your chess year. January \u2014 November 2026.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

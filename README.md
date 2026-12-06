@@ -1,10 +1,10 @@
-# BoardReview
+# ChessReviewed
 
-Your chess year, wrapped: a story-style recap of a Chess.com player's 2026, with shareable cards and head-to-head comparison.
+Rewind your chess year: a story-style recap of a Chess.com player's 2026, with shareable cards and head-to-head comparison.
 
 **Period:** January 1 to November 30, 2026 · **Modes:** Bullet, Blitz, Rapid, Daily · standard chess only (no variants)
 
-Built with Next.js (App Router), React and TypeScript on the public Chess.com API. No database, no API key. Not affiliated with Chess.com.
+Built with Next.js (App Router), React and TypeScript on the public Chess.com API. No API key. The only thing stored is the visitor counter, in an optional free Upstash Redis database. Not affiliated with Chess.com.
 
 ## Run it
 
@@ -20,11 +20,22 @@ npm test         # run the tests once (npm run test:watch to keep them running)
 
 The tests run on Vitest and need Node 20.19 or newer, or 22.12 or newer.
 
+## Visitor counter (optional)
+
+The landing page shows how many different players have reviewed their year, and a strip of the last ten. It needs two environment variables, listed in `.env.example`:
+
+- `UPSTASH_REDIS_REST_URL`
+- `UPSTASH_REDIS_REST_TOKEN`
+
+Create a free Redis database at upstash.com and copy its REST URL and token. Put them in `.env.local` on your machine (never commit it) and in your host's environment settings. Without them the app works as normal and the counter is hidden.
+
+A player is counted once their recap has loaded successfully, by lower-case username, in a Redis set (`boardreview:players`, a name kept from an earlier version of the project so the existing count carries over), so refreshes and repeat visits don't raise the number. Failed lookups, unknown players and players with no games are not counted. The count on the landing page is read at most once a minute.
+
 ## Pages
 
 | Route | What it does |
 | --- | --- |
-| `/` | Enter a username to see your wrapped, or compare it with someone else's |
+| `/` | Enter a username to review your year, or compare it with someone else's |
 | `/wrapped/{username}` | The story, ending on a share card. `?card=1` opens straight on the card |
 | `/compare/{a}/{b}` | Two players side by side, with a shareable comparison card |
 | `/challenge/{username}` | A link to send: the visitor enters their name and sees the comparison |
@@ -138,6 +149,7 @@ src/lib/openings.ts            Opening families and repertoire rules
 src/lib/opening-data.json      Families and ECO codes
 src/lib/countries.ts           Reads opponent profiles (server only)
 src/lib/countries-shared.ts    Location types and threshold
+src/lib/counter.ts             Visitor counter in Upstash Redis (server only)
 src/lib/cards.ts               Recap card designs (canvas)
 src/lib/compare.ts             Comparison rows
 src/lib/compare-card.ts        Comparison card (canvas)
@@ -148,6 +160,7 @@ src/lib/beat.ts                Background beat (Web Audio, no files)
 src/components/Story.tsx       Tap-through story
 src/components/slides.tsx      Slide content and order
 src/components/WrappedGate.tsx Loader and sound toggle
+src/components/WrappedCount.tsx Players-wrapped line on the landing page
 src/components/ShareCard.tsx   Recap card screen
 src/components/CompareCard.tsx Comparison card screen
 src/components/useCardShare.ts Share, save and copy the link
@@ -162,7 +175,7 @@ Both scripts need Node 22.18 or newer, for example `node scripts/loyalty.mjs use
 
 ## Not built yet
 
-- Visitor counter and leaderboard (they need a database)
+- Leaderboard (needs more stored per player than the counter keeps)
 - Roast-style personality slides
 - Optional Stockfish chapter
 
