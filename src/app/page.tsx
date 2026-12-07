@@ -34,7 +34,7 @@ export default function Home() {
   return (
     <main className="home">
       <header className="home-bar">
-        <span className="home-brand">♞ ChessReviewed</span>
+        <span className="home-brand">♞ BoardReviewed</span>
         <span className="home-side">
           <a className="home-star" href={REPO_URL} target="_blank" rel="noopener noreferrer">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -68,9 +68,9 @@ export default function Home() {
       </ul>
 
       <section className="home-section" aria-labelledby="what-is">
-        <h2 id="what-is" className="home-h2">What is ChessReviewed?</h2>
+        <h2 id="what-is" className="home-h2">What is BoardReviewed?</h2>
         <p className="home-p">
-          Type your Chess.com username and ChessReviewed rewinds your year: how much you played, your streaks, your
+          Type your Chess.com username and BoardReviewed rewinds your year: how much you played, your streaks, your
           best win, your favourite openings, the opponent you met most and where your opponents are from. It ends on a
           card you can share.
         </p>
@@ -84,7 +84,7 @@ export default function Home() {
       <section className="home-section" aria-labelledby="contribute">
         <h2 id="contribute" className="home-h2">Contributions are open</h2>
         <p className="home-p">
-          ChessReviewed is open source and free to run. Fixes, ideas and bug reports are welcome. Open an issue or send
+          BoardReviewed is open source and free to run. Fixes, ideas and bug reports are welcome. Open an issue or send
           a pull request on GitHub. Things waiting for someone:
         </p>
         <ul className="home-list">

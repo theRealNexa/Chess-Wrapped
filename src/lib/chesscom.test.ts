@@ -24,7 +24,7 @@ describe("requests", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://api.chess.com/pub/player/someone/stats");
     expect(init?.cache).toBe("no-store");
-    expect((init?.headers as Record<string, string>)["User-Agent"]).toContain("ChessReviewed");
+    expect((init?.headers as Record<string, string>)["User-Agent"]).toContain("BoardReviewed");
   });
 
   it("returns null for a player that does not exist", async () => {

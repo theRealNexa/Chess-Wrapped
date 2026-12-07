@@ -14,7 +14,7 @@ export default function ChallengeButton({ username, label = "Challenge a friend"
     const url = `${window.location.origin}/challenge/${name}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "ChessReviewed challenge", text: `Compare your chess year with @${name}`, url });
+        await navigator.share({ title: "BoardReviewed challenge", text: `Compare your chess year with @${name}`, url });
         return setStatus("");
       }
       await navigator.clipboard.writeText(url);
