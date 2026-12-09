@@ -95,7 +95,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, d: YearSummary, style: C
   text("♞", 80, 170, 120, { font: PIECES, weight: 400, color: theme.accent });
   text(`@${d.username}`, 220, 120, 52);
   label("Chess year 2026 · Jan–Nov", 220, 172);
-  text("ChessReviewed", 80, 1850, 44);
+  text("BoardReviewed", 80, 1850, 44);
   label("Chess.com public data", 640, 1848);
 
   const wdl = `${n(total.wins)}W · ${n(total.draws)}D · ${n(total.losses)}L`;
